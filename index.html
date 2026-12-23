@@ -19,12 +19,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <canvas id="view" aria-label="보령 마을 3D 화면"></canvas>
 
 <style>
-#start{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,5vw,56px);background:linear-gradient(#0000 25%,#33211acc 75%);color:#fff;overflow:auto}
-#start h1{font-size:clamp(46px,10vw,92px)}
+#start{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;padding:clamp(18px,5vw,56px);background:linear-gradient(#0000 25%,#33211acc 75%);color:#fff;overflow:auto}
+#start h1{margin-top:auto;flex:none;font-size:clamp(46px,10vw,92px)}
 #start p{margin:8px 0 14px;max-width:34em}
 #start ul{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px}
 #start b{color:var(--gold)}
-#gos{display:flex;flex-wrap:wrap;gap:10px}#mate{background:#fff3d2;color:var(--ink);font-size:18px;font-weight:700;padding:12px 24px;border-radius:6px}
+@media(max-height:480px){#start{padding:14px 28px}#start h1{font-size:44px}#start p{display:none}#start ul{margin:10px 0 14px}#start small{font-size:12px;margin-top:10px}}#gos{flex:none;display:flex;flex-wrap:wrap;gap:10px}#mate{background:#fff3d2;color:var(--ink);font-size:18px;font-weight:700;padding:12px 24px;border-radius:6px}
 #go{background:var(--gold);color:var(--ink);font-size:20px;font-weight:700;padding:12px 34px;border-radius:6px}
 #start small{margin-top:14px;font-weight:400;font-size:13px;opacity:.9}
 </style>
@@ -55,18 +55,27 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #timer{position:absolute;top:12px;left:50%;transform:translateX(-50%);font:400 34px/1 "Black Han Sans",sans-serif;color:#fff;background:var(--brick);padding:8px 16px;border-radius:6px}
 @media(max-width:620px){#timer{top:auto;bottom:190px}#toast{top:37%}}
 #act{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--gold);padding:10px 22px;border-radius:6px;font-weight:700;white-space:nowrap}
-#stick,#pad{display:none}
-.touch #stick{display:block;pointer-events:auto;position:absolute;left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:#fff3d255;border:3px solid #fff3d2;touch-action:none}
-#knob{position:absolute;left:35px;top:35px;width:52px;height:52px;border-radius:50%;background:var(--card)}
-.touch #pad{display:flex;flex-direction:column;gap:10px;position:absolute;right:18px;bottom:22px}
-#pad button{width:70px;height:58px;border-radius:29px;background:var(--card)}
+#stick,#pad,#zone{display:none}#hud,#hud button{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:#0000}
+.touch #zone{display:block;pointer-events:auto;position:absolute;left:0;bottom:0;width:46%;height:48%;touch-action:none}
+.touch #stick{display:block;position:absolute;left:22px;bottom:26px;width:132px;height:132px;border-radius:50%;background:#fff3d244;border:3px solid #fff3d2cc;opacity:.8}
+#stick.on{opacity:1}#stick.fast{border-color:var(--gold);background:#f0b42955}#stick.fast #knob{background:var(--gold)}
+#knob{position:absolute;left:35px;top:35px;width:56px;height:56px;border-radius:50%;background:var(--card);box-shadow:0 2px 0 #33211a55}
+.touch #pad{display:flex;flex-direction:row-reverse;align-items:flex-end;gap:12px;position:absolute;right:16px;bottom:26px}
+#pad button{width:86px;height:86px;border-radius:50%;background:var(--card);font-size:18px;font-weight:700;box-shadow:0 3px 0 #33211a55;padding:0}
+#pad #run{width:70px;height:70px;font-size:16px}
 #pad button[aria-pressed=true]{background:var(--gold)}
-.touch #act{bottom:166px}
+#pad button.dn,#act.dn{transform:scale(.93);filter:brightness(.9)}
+.touch #act{left:auto;right:16px;bottom:128px;transform:none;min-height:56px;max-width:58vw;white-space:normal;word-break:keep-all;font-size:17px;line-height:1.3;box-shadow:0 3px 0 #33211a55}.touch #act.dn{transform:scale(.95)}
+.touch #ticket{pointer-events:auto;cursor:pointer}.touch .drv #ticket{display:none}.touch #ticket:not(.open) div~div{display:none}
+.touch #ticket:not([data-more=""])::after{content:"미션 " attr(data-more) "개 더 보기";display:block;text-align:right;font-size:13px;color:var(--brick);font-weight:700}.touch #ticket.open:not([data-more=""])::after{content:"접기"}
+@media(max-height:480px){.touch #left{width:min(250px,34vw)}.touch #zone{height:62%}.touch #stick{bottom:20px;left:24px}.touch #pad{bottom:20px}.touch #act{bottom:118px;max-width:38vw}
+.touch #left{width:min(330px,46vw)!important;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:flex-start}.touch #left>*{margin:0!important}.touch #ticket{width:min(250px,34vw);margin-right:20vw!important}.touch #navi{position:static;transform:none;order:2;width:100%}.touch #feed{width:100%;order:3}.touch #toast{top:auto;bottom:24px;max-width:36vw}
+.touch #mapbox{width:auto;display:grid;grid-template-columns:auto 98px;gap:4px 8px;align-items:center}.touch #map{grid-column:2;grid-row:1/3}.touch #clock,.touch #bigmap{margin:0;grid-column:1}}
 #aim{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border:4px solid var(--gold);border-radius:50%;opacity:.9}
 #aim::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--gold);transform:scale(var(--f,0))}
 #say img{display:block;width:100%;max-height:38vh;object-fit:cover;object-position:50% 25%;border:8px solid #fff;margin-bottom:10px}
 </style>
-<div id="hud" hidden><div id="aim" hidden></div>
+<div id="hud" hidden><div id="zone"></div><div id="aim" hidden></div>
 <div id="left"><div id="ticket" aria-live="polite"></div><button id="purse" aria-label="내 가방 열기"></button><div id="navi"><div id="spd" hidden></div><button id="navB" hidden>길 안내</button></div><div id="pals" hidden><button id="chatB">채팅</button><button id="palB"></button><button id="hi">손 흔들기</button></div><div id="feed" aria-hidden="true"></div></div>
 <div id="mapbox"><canvas id="map" width="340" height="340" aria-label="미니맵"></canvas><button id="clock" title="시간 3시간 넘기기">15:00</button><button id="bigmap">지도</button></div>
 <div id="timer" hidden></div><div id="toast" role="status"></div>
@@ -173,7 +182,7 @@ const $=id=>document.getElementById(id), T=window.THREE;
 const isTouch=matchMedia('(pointer:coarse)').matches;
 const setTouch=()=>document.body.classList.add('touch');
 if(isTouch)setTouch();
-$('keys').innerHTML=(isTouch?[['왼쪽 원','움직이기'],['화면 끌기','둘러보기'],['노란 버튼','말 걸기, 탈것 타기']]
+$('keys').innerHTML=(isTouch?[['왼쪽 아래 끌기','움직이기, 멀리 밀면 달리기'],['오른쪽 끌기','둘러보기'],['오른쪽 버튼','움직이면서 점프, 달리기'],['노란 버튼','말 걸기, 탈것 타기']]
  :[['WASD 또는 방향키','움직이기'],['Shift','달리기'],['Space','점프'],['E','말 걸기, 탈것 타기'],['마우스 끌기','둘러보기'],['M','지도 펼치기']]).map(k=>`<li><b>${k[0]}</b> ${k[1]}</li>`).join('');
 
 /* ---------- 교재 내용: 여기 글만 고치면 미션이 바뀝니다 ---------- */
@@ -1357,7 +1366,7 @@ let lastZ=0,cur=0;const west=()=>st.x<-200,zid=()=>st.x>2500?lastZ:(lastZ=zid0()
 function goalOf(i){const q=QUESTS[i],n=st.got.filter(Boolean).length;if(!st.step[i])return q.npc+'에게 말 걸기';if(i==15)return count(st.vis)<3?`손님과 이야기하기 ${count(st.vis)}/3`:'포졸에게 알려 주기';if(i==16)return HUNT()+' 찾기';if(i==17)return st.track>5?'소 찾기':'소 발자국 따라가기';if(i==18)return dok.p>2?`물고기 잡기 ${fish.filter(f=>f.got).length}/6`:dok.p?'물이 빠질 때까지 지켜보기':rock?'무너진 돌담에 돌 놓기':`돌무더기에서 돌 들기 ${st.wall}/4`;if(i==19)return count(st.buy)<3?`얇게 말린 것, 보랏빛 과일, 천북 겨울 구이 ${count(st.buy)}/3`:'할머니에게 돌아가기';if(X[i])return i==34?wayS():X[i].end&&exAll(i)?X[i].endS||'떡장수에게 돌아가 판결하기':`${q.s} ${count(exA(i))}/${X[i].pts.length}`;if(i==21)return count(st.nest)<3?`까마귀 둥지 찾기 ${count(st.nest)}/3`:'꼭대기 정상석까지 오르기';if(i==22)return st.push>2?'완성한 고인돌 살펴보기':logUp==1?'돌 앞쪽에 통나무 깔기':logUp==2?'뒤에서 덮개돌 밀기':`돌 뒤쪽 통나무 들기 ${st.push}/3`;if(i==24)return`냇가에서 모래 일기 ${count(st.gold)}/3`;if(i==25)return`요즘 물건 찾기 ${count(st.prop)}/3`;if(i==20)return`알맞은 차례로 벼루 만들기 ${st.ink}/4`;
  if(i==1&&ringI)return`고리 ${ringI}/${RINGS.length}`;if(i==2)return n<3?`기차표 찾기 ${n}/3`:'할머니에게 돌아가기';
  if(i==3&&boat)return esc.on?'조운선 따라가며 외적의 배 막기':'돛 단 조운선에 다가가기';if(i==4&&inJeong())return'둘러보며 찾기: '+(SPOTS[spot]?.n||'');if(i==9)return`건물터 찾기 ${count(st.fnd)}/4`;if(i==11)return count(st.coal)<5?`갱도에서 석탄 모으기 ${count(st.coal)}/5`:'입구의 광차에 싣기';if(i==12)return carry?'다리 끝에 돌 놓기':`뗏목에서 돌 가져오기 ${st.slab}/6`;if(i==13)return tideOn?(tideGot?'해변으로 돌아가기':'석대도 깃발까지 가기'):'계장님에게 다시 말 걸기';if(i==14)return`갯벌 생물 관찰하기 ${count(st.bug)}/4`;if(i==6)return`안내판 읽기 ${count(st.read)}/4`;if(i==7)return count(st.leaf)<6?`낙엽 치우기 ${count(st.leaf)}/6`:'관리인에게 돌아가기';return q.goal}
-function tickets(){shown=zid();$('purse').textContent=W(st.won);let L=zone();if(L.length>3){const u=L.filter(i=>st.step[i]<2).sort((a,b)=>(st.step[b]==1)-(st.step[a]==1));L=(u.length?u:L).slice(0,3)}$('ticket').innerHTML=L.map(i=>{const s=st.step[i];return`<div class="${s==2?'ok':s?'on':''}"><i></i><p style="margin:0">${QUESTS[i].title}${s==2?' 완료':''}<span>${goalOf(i)}</span></p></div>`}).join('')}
+function tickets(){shown=zid();$('purse').textContent=W(st.won);let L=zone();if(L.length>3){const u=L.filter(i=>st.step[i]<2).sort((a,b)=>(st.step[b]==1)-(st.step[a]==1));L=(u.length?u:L).slice(0,3)}if(document.body.classList.contains('touch'))L=[...L].sort((a,b)=>[1,0,2][st.step[a]]-[1,0,2][st.step[b]]);$('ticket').dataset.more=L.length>1?L.length-1:'';$('ticket').innerHTML=L.map(i=>{const s=st.step[i];return`<div class="${s==2?'ok':s?'on':''}"><i></i><p style="margin:0">${QUESTS[i].title}${s==2?' 완료':''}<span>${goalOf(i)}</span></p></div>`}).join('')}
 function say(who,text,opts){busy=true;$('toast').classList.remove('show');keys.clear();$('talk').hidden=false;$('who').textContent=who;$('say').textContent=text;$('opts').replaceChildren(...opts.map(o=>{const b=document.createElement('button');b.textContent=o[0];if(o[2])b.className='next';b.onclick=()=>o[1](b);return b}));$('opts').firstChild.focus({preventScroll:true})}
 const close=()=>{busy=false;$('talk').hidden=true;document.activeElement?.blur()};
 function quiz(i){const q=QUESTS[i],order=q.a.map((_,k)=>k).sort(()=>Math.random()-.5);
@@ -1401,13 +1410,27 @@ const pier=(x,z,m=0)=>PIERS.some(p=>x>p[0]-p[2]/2+m&&x<SHORE+3&&Math.abs(z-p[1])
 const beach9=(x,z)=>x<-45&&x>-200&&z>205,floor=(x,z)=>x>2500?fOW(x-5000,z-5000):x>640?ground(x,z):beach9(x,z)?ground(x,z)+.03:x>plat.x0&&x<plat.x1&&z>plat.z0&&z<plat.z1?.5:x<-200?(pier(x,z)?.3:Math.max(x<SHORE+6&&z>8&&z<104?.15:-9,ground(x,z)+(rect(x,z,JEONG.x0-.8,JEONG.x1+.8,JEONG.z0-.8,JEONG.z1+.8)<0?1.55:Math.abs(x-JX)<1.6&&z>-48.3&&z<-45?1.55*(-45-z)/3.3:0))):z<-200?ground(x,z)+(Math.abs(x+100)<4.9&&z>-305.6&&z<-295.9?.42:Math.abs(x-40)<2.5&&z<-255&&z>-285?.15:.1):x>262&&z>95?(Math.abs(z-190)<4.4&&x>295&&x<321?.2:Math.abs(z-150)<1.4&&x>297&&x<319?.5:ground(x,z)+(z<232?.08:0)):x>355&&x<374&&Math.abs(z+85)<6.4&&x<371?(x>361.2?.5:0):z>198&&x>-62&&x<114||z>19&&z<62&&x>308&&x<445?ground(x,z):0;
 const jump=()=>{if(!bike&&!boat&&!busy&&y<=floor(st.x,st.z)+.02)vy=6.6};
 const skip=()=>{st.hour=(st.hour+3)%24;save()};
-$('jump').onclick=jump;$('clock').onclick=skip;$('act').onclick=act;$('run').onclick=()=>{runOn=!runOn;$('run').setAttribute('aria-pressed',runOn)};
-let look=null;$('view').addEventListener('pointerdown',e=>{if(e.pointerType=='touch')setTouch();if(look)return;look={id:e.pointerId,x:e.clientX,y:e.clientY};$('view').setPointerCapture(e.pointerId)});
-$('view').addEventListener('pointermove',e=>{if(look?.id!=e.pointerId)return;camYaw-=(e.clientX-look.x)*.006;camP=Math.min(1.1,Math.max(.04,camP+(e.clientY-look.y)*.004));look.x=e.clientX;look.y=e.clientY;dragT=0});
-for(const n of['pointerup','pointercancel'])$('view').addEventListener(n,e=>{if(look?.id==e.pointerId)look=null});
-const S=$('stick');const mv=e=>{const r=S.getBoundingClientRect();let a=(e.clientX-r.left)/r.width*2-1,b=(e.clientY-r.top)/r.height*2-1,l=Math.hypot(a,b);if(l>1){a/=l;b/=l}joy.x=a;joy.y=-b;$('knob').style.transform=`translate(${a*36}px,${b*36}px)`};
-S.addEventListener('pointerdown',e=>{S.setPointerCapture(e.pointerId);mv(e)});S.addEventListener('pointermove',e=>S.hasPointerCapture(e.pointerId)&&mv(e));
-for(const n of['pointerup','pointercancel'])S.addEventListener(n,()=>{joy.x=joy.y=0;$('knob').style.transform=''});
+const now_=(id,f)=>{const b=$(id);b.dataset.now=1;b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();b.classList.add('dn');f()});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>b.classList.remove('dn'));b.addEventListener('click',e=>{if(!e.detail)f()})};
+now_('jump',jump);now_('act',()=>act());now_('run',()=>{runOn=!runOn;$('run').setAttribute('aria-pressed',runOn)});$('clock').onclick=skip;
+/* 조이스틱을 잡은 채 다른 손가락으로 눌러도 버튼이 눌리게: 휴대폰은 두 번째 손가락에 click을 만들어 주지 않아요 */
+{const H=$('hud'),pick=t=>t.closest&&t.closest('button,#map,#ticket');
+H.addEventListener('touchstart',e=>{if(pick(e.target)?.dataset.now)e.preventDefault()},{passive:false});
+H.addEventListener('touchend',e=>{const b=pick(e.target);if(!b||!e.cancelable)return;e.preventDefault();if(b.dataset.now)return;const t=e.changedTouches[0],q=b.getBoundingClientRect();if(t.clientX>q.left-8&&t.clientX<q.right+8&&t.clientY>q.top-8&&t.clientY<q.bottom+8)b.click()},{passive:false});
+for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+for(const o of[H,$('view')])o.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('pointerdown',e=>{if(e.pointerType=='touch')setTouch()},true)}
+$('ticket').onclick=()=>{if(document.body.classList.contains('touch'))$('ticket').classList.toggle('open')};
+let look=null;$('view').addEventListener('pointerdown',e=>{if(look)return;look={id:e.pointerId,x:e.clientX,y:e.clientY,k:e.pointerType=='touch'?1.4:1};$('view').setPointerCapture(e.pointerId)});
+$('view').addEventListener('pointermove',e=>{if(look?.id!=e.pointerId)return;camYaw-=(e.clientX-look.x)*.006*look.k;camP=Math.min(1.1,Math.max(.04,camP+(e.clientY-look.y)*.004*look.k));look.x=e.clientX;look.y=e.clientY;dragT=0});
+for(const n of['pointerup','pointercancel','lostpointercapture'])$('view').addEventListener(n,e=>{if(look?.id==e.pointerId)look=null});
+/* 왼쪽 아래 어디를 대도 그 자리가 조이스틱이 되고, 테두리 밖까지 밀면 달려요 */
+const S=$('stick'),Z=$('zone'),RJ=60;let grab=null;
+const mv=e=>{let a=(e.clientX-grab.x)/RJ,b=(e.clientY-grab.y)/RJ;const l=Math.hypot(a,b);joy.run=l>(joy.run?1.25:1.45);if(l>1){a/=l;b/=l}joy.x=a;joy.y=-b;S.classList.toggle('fast',joy.run);const m=joy.run?56:40;$('knob').style.transform=`translate(${a*m}px,${b*m}px)`};
+const letGo=()=>{grab=null;joy.x=joy.y=0;joy.run=false;S.classList.remove('fast','on');S.style.transform=$('knob').style.transform=''};
+Z.addEventListener('pointerdown',e=>{if(grab)return;e.preventDefault();const q=S.getBoundingClientRect(),h=q.width/2+6,x=Math.max(h,e.clientX),y_=Math.min(innerHeight-h,e.clientY);S.style.transform=`translate(${x-q.left-q.width/2}px,${y_-q.top-q.height/2}px)`;grab={id:e.pointerId,x,y:y_};S.classList.add('on');try{Z.setPointerCapture(e.pointerId)}catch(_){}mv(e)});
+Z.addEventListener('pointermove',e=>{if(grab?.id==e.pointerId)mv(e)});Z.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+for(const n of['pointerup','pointercancel','lostpointercapture'])Z.addEventListener(n,e=>{if(grab?.id==e.pointerId)letGo()});
+addEventListener('blur',letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();look=null}});
 
 /* ---------- 움직임 ---------- */
 const hit=(x,z,r)=>x>2500?r>.5&&wet(x,z)>.3||hitW(x-5000,z-5000,r):r>.5&&wet(x,z)>.3||beach9(x,z)&&ground(x,z)<-2.05||solids.some(s=>x>s.x0-r&&x<s.x1+r&&z>s.z0-r&&z<s.z1+r)||outside(x,z)||wall(x,z,r)||sunk(x,z)||z>DOK.z&&Math.abs(Math.hypot(x-DOK.x,z-DOK.z)-DOK.r)<.9+r;
@@ -1423,7 +1446,7 @@ function beachStep(dt){const on=NR[9];carts.forEach((g,i)=>{g.visible=on;const u
  else if(mud)mud=Math.max(0,mud-dt);if(mud!=mudW){mudW=mud;heroM.forEach(([m,c])=>m.color.copy(c).lerp(MUD,mud*.88))}}let mudW=0;
 function step(dt){time+=dt;reg();dragT+=dt;st.hour=(st.hour+dt/(st.hour>19||st.hour<5?14:28))%24;
  const D=(...k)=>k.some(c=>keys.has(c))?1:0;let ix=D('KeyD','ArrowRight')-D('KeyA','ArrowLeft')+joy.x,iy=D('KeyW','ArrowUp')-D('KeyS','ArrowDown')+joy.y;
- if(busy||!playing||zip||gon)ix=iy=0;let l=Math.min(1,Math.hypot(ix,iy));const run=runOn||D('ShiftLeft','ShiftRight');
+ if(busy||!playing||zip||gon)ix=iy=0;let l=Math.min(1,Math.hypot(ix,iy));const run=runOn||joy.run||D('ShiftLeft','ShiftRight');
  const mx=-Math.sin(camYaw)*iy+Math.cos(camYaw)*ix,mz=-Math.cos(camYaw)*iy-Math.sin(camYaw)*ix;
  const ride=bike||boat,CAR=bike&&bike.car,zone30=CAR&&in30(),top=boat?(run?19:15):CAR?(zone30?16.4:st.x>2500?(onRoad(st.x,st.z)?(run?50:38):18):(run?27:20)):bike?(onRoad(st.x,st.z)?(run?18:15):8):(run?9.5:5.6),want=l>.12?top*l:0;
  speed+=(want-speed)*Math.min(1,dt*(boat?1.1:CAR?(want>speed?.8:want?1.5:1.9):bike?(want?1.7:2.6):11));
@@ -1497,7 +1520,7 @@ function quests(dt){
  if(!bike&&!boat)for(const b of boats)see('boat',b,b.x,b.z,'배 타기',2.6);
  if(!bike&&!boat)for(const b of bikes){const p=F(b.x,b.z);see('bike',b,p[0],p[1],b.car?'자동차 타기':'자전거 타기',b.car?.9:0)}
  if(!near)for(const n of NPC)if(n.folk!=null)see('npc',n,n.x,n.z,FOLK[n.folk].who+'에게 말 걸기',.3);
- const lab=near?near.label:bike?(bike.car?'자동차에서 내리기':'자전거에서 내리기'):boat&&DOCKS.some(p=>Math.hypot(p[0]-st.x,p[1]-st.z)<9)?'배에서 내리기':'';$('act').hidden=!lab||busy||!!zip;const tx=lab+(document.body.classList.contains('touch')?'':'  [E]');if($('act').textContent!=tx)$('act').textContent=tx}
+ const lab=near?near.label:bike?(bike.car?'자동차에서 내리기':'자전거에서 내리기'):boat&&DOCKS.some(p=>Math.hypot(p[0]-st.x,p[1]-st.z)<9)?'배에서 내리기':'';$('act').hidden=!lab||busy||!!zip;const tx=lab+(document.body.classList.contains('touch')?'':'  [E]');if($('act').textContent!=tx)$('act').textContent=tx;const rd=!!(bike||boat);if($('jump').hidden!=rd){$('jump').hidden=rd;$('run').textContent=rd?'빠르게':'달리기'}$('hud').classList.toggle('drv',!!(bike&&bike.car&&(nav>=0||innerHeight<481)))}
 const ride_=()=>bike||boat;const eye=V(0,0,0);let far=7.5;
 function camera(dt){if(inTun())camP=Math.min(camP,.13);if(wasWatch){const q=camP-.1;cam.position.set(...EYE);cam.lookAt(EYE[0]-Math.sin(camYaw)*Math.cos(q),EYE[1]-Math.sin(q),EYE[2]-Math.cos(camYaw)*Math.cos(q));return}if(!playing){camYaw=-.5+Math.sin(time*.12)*.25;camP=.16;eye.set(0,2.6,-3);cam.position.set(Math.sin(camYaw)*19,5.2,-3+Math.cos(camYaw)*19);cam.lookAt(eye);return}
  if(speed>1&&dragT>1.2&&!(st.step[4]==1&&inJeong())&&!look){const d=wrap(yaw+Math.PI-camYaw);if(Math.abs(d)<2.6)camYaw+=d*Math.min(1,dt*(bike||boat?2:.9))}
