@@ -83,7 +83,7 @@ body:not(.touch) #blL span::after{content:" Q"}body:not(.touch) #blR span::after
 #job.win::before{content:"";position:absolute;inset:0;border:solid #e4ddcf;border-width:clamp(56px,13vh,110px) clamp(20px,6vw,90px) clamp(96px,19vh,150px);box-shadow:inset 0 0 0 6px #8f979b;box-sizing:border-box}#job.win::after{content:"";position:absolute;inset:clamp(56px,13vh,110px) clamp(20px,6vw,90px) clamp(96px,19vh,150px);box-shadow:inset 0 0 0 8px #8f979b,inset 0 0 40px #0004;border-radius:18px}.pin.rail i{background:#1c3f6e!important;color:#fff}#jobB [data-k=vw],#jobB [data-k=ff],#jobB [data-k=end]{font-size:17px}
 </style>
 <div id="hud" hidden><div id="zone"></div><div id="aim" hidden></div>
-<div id="left"><div id="ticket" aria-live="polite"></div><button id="purse" aria-label="내 가방 열기"></button><button id="homeB">집</button><div id="navi"><div id="spd" hidden></div><button id="navB" hidden>길 안내</button><button id="gasB" hidden>주유소 안내</button></div><div id="pals" hidden><button id="chatB">대화</button><button id="palB"></button><button id="hi">인사</button></div><div id="cbox" hidden><form id="sayB" hidden><input id="sayQ" maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="친구에게 보낼 말 (40자까지)" placeholder="채팅 입력"><button>보내기</button></form><div id="feed" aria-hidden="true"></div></div><button id="joinH" hidden>친구와 함께 하기</button></div>
+<div id="left"><div id="ticket" aria-live="polite"></div><button id="purse" aria-label="내 가방 열기"></button><button id="homeB">집</button><button id="stBtn">공부</button><div id="navi"><div id="spd" hidden></div><button id="navB" hidden>길 안내</button><button id="gasB" hidden>주유소 안내</button></div><div id="pals" hidden><button id="chatB">대화</button><button id="palB"></button><button id="hi">인사</button></div><div id="cbox" hidden><form id="sayB" hidden><input id="sayQ" maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="친구에게 보낼 말 (40자까지)" placeholder="채팅 입력"><button>보내기</button></form><div id="feed" aria-hidden="true"></div></div><button id="joinH" hidden>친구와 함께 하기</button></div>
 <div id="mapbox"><canvas id="map" width="510" height="510" aria-label="작은 지도. 누르면 큰 지도가 열려요"></canvas><button id="clock" title="시간 3시간 넘기기">15:00</button><button id="bigmap">큰 지도</button></div>
 <div id="timer" hidden></div><div id="toast" role="status"></div>
 <button id="act" hidden></button>
@@ -211,6 +211,7 @@ body:not(.touch) #cbox{position:fixed;left:14px;bottom:16px;width:min(380px,36vw
 <section id="join" class="room" role="dialog" aria-labelledby="joinT" hidden><div><h1 id="joinT">친구와 함께 하기</h1><p>같은 입장 코드를 넣은 친구끼리 만나요. 이름 대신 모자 색과 번호로 서로를 알아봐요.</p><label for="code">입장 코드 (선생님이 알려 준 6글자 이상)</label><input id="code" maxlength="20" autocomplete="off" autocapitalize="off"><h3>모자 색</h3><div id="caps"></div><label for="num">번호</label><select id="num"></select><p id="joinMsg" role="alert"></p><div class="row"><button id="joinX">혼자 하기</button><button id="joinB" class="main">들어가기</button></div></div></section>
 <section id="chat" class="room" role="dialog" aria-labelledby="chatT" hidden><div><div id="chatH"><h1 id="chatT">채팅</h1><button id="chatX">닫기</button></div><ul id="log" aria-live="polite"></ul><form id="sayF" hidden><input id="sayI" maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="보낼 말 (40자까지)" placeholder="40자까지 쓸 수 있어요"><button>보내기</button></form><p id="sayM" role="alert"></p><div id="quick"></div></div></section>
 <section id="team" class="room" role="dialog" aria-labelledby="teamT" hidden><div><h1 id="teamT">함께 하는 친구</h1><p id="teamP"></p><ul id="palL"></ul><div class="row"><button id="teamOut">함께하기 끝내기</button><button id="teamX" class="main">계속 탐험하기</button></div></div></section>
+<section id="study" class="hsec" role="dialog" aria-labelledby="stT" hidden><header><h1 id="stT"></h1><div class="hw" id="stW"></div><button id="stX" class="hx">닫기</button></header><div id="stB"></div></section>
 <section id="estate" class="hsec" role="dialog" aria-labelledby="eT" hidden><header><h1 id="eT">집 알아보기</h1><div class="hw" id="eWon"></div><button id="eX" class="hx">닫기</button></header><div id="eList"></div><div id="eCard"><div id="ePlan"></div><div><h2 id="eName"></h2><p id="eText"></p><p id="eSpec"></p><p id="eHint"></p><div id="eBtn"></div></div></div></section>
 <section id="furn" class="hsec" role="dialog" aria-labelledby="fT" hidden><header><h1 id="fT">가구</h1><div class="hw" id="fWon"></div><button id="fX" class="hx">닫기</button></header><div id="fList"></div></section><div id="night"></div>
 <style>
@@ -220,7 +221,15 @@ body:not(.touch) #cbox{position:fixed;left:14px;bottom:16px;width:min(380px,36vw
 #eCard{overflow:auto;touch-action:pan-y;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(230px,1fr);gap:18px;align-items:start}#ePlan svg{display:block;width:100%;height:auto;max-height:58vh}#eCard h2{margin:0 0 4px;font-size:24px;color:var(--brick)}#eCard p{margin:0 0 9px;line-height:1.5;font-weight:400}#eHint{color:#8a2a18;font-weight:600!important}#eHint:empty{display:none}#eBtn{display:grid;gap:8px}#eBtn button{background:#fffaf0;border-radius:6px;font-weight:700;padding:10px 14px}#eBtn .main{background:var(--brick);color:#fff}#eBtn .main2{background:#2f6fdb;color:#fff}#eBtn button:disabled{opacity:.45}
 #fList{overflow:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content;padding:2px}#fList div{background:#f4e8cc;border-radius:8px;padding:0 0 10px;display:grid;justify-items:center;text-align:center;overflow:hidden}#fList canvas{width:100%;height:auto;display:block}#fList b{margin-top:6px}#fList span{font-size:13px;font-weight:400;margin-bottom:7px}#fList button{background:var(--brick);color:#fff;border-radius:6px;font-weight:700;padding:7px 18px}#fList button.have{background:#1d4a46}#fList button:disabled{opacity:.4}
 #night{position:fixed;inset:0;z-index:8;background:#0d1024;opacity:0;pointer-events:none;transition:opacity .9s}#night.on{opacity:1}
-#purse{display:inline-flex!important;vertical-align:top}#homeB{margin:8px 0 0 6px;background:#8a5ab0;color:#fff;border-radius:6px;font-weight:700;padding:4px 14px;min-height:36px;pointer-events:auto;vertical-align:top}
+#purse{display:inline-flex!important;vertical-align:top}#stBtn{margin:8px 0 0 6px;background:#2f8f5a;color:#fff;border-radius:6px;font-weight:700;padding:4px 14px;min-height:36px;pointer-events:auto;vertical-align:top}
+#study{display:flex;flex-direction:column}#study[hidden]{display:none}#stB{flex:1;min-height:0;overflow:auto;touch-action:pan-y;width:min(100%,760px);margin:0 auto;padding:6px 3px 16px}.stP{margin:0 0 12px;font-size:16px;line-height:1.55;word-break:keep-all}
+#stL{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}#stL button{text-align:left;background:#fffaf0;border-left:10px solid var(--c,#7a6a55);border-radius:8px;padding:12px 14px;display:grid;gap:3px}#stL b{font-size:21px;color:var(--c,var(--ink))}#stL span{font-size:15px}#stL em{font-style:normal;font-weight:400;font-size:14px;line-height:1.4;word-break:keep-all}
+.stQ{font-size:clamp(19px,3.2vw,25px);font-weight:700;line-height:1.55;word-break:keep-all;margin:4px 0 16px}.fr{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .18em;font-size:.86em}.fr b{border-bottom:2px solid currentColor;padding:0 .3em;font-weight:inherit}.fr i{font-style:normal;padding:0 .3em}
+#stO{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}#stO button{background:#fffaf0;color:var(--ink);opacity:1;border:3px solid #0000;border-radius:10px;padding:12px 14px;min-height:58px;font-size:18px;font-weight:700;text-align:left;word-break:keep-all}#stO .ok{border-color:#2f8f5a;background:#e2f4df}#stO .no{border-color:#c8452e;background:#fbe3db;text-decoration:line-through}
+#stF{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#stF input{font:700 24px/1.2 "IBM Plex Sans KR",sans-serif;width:170px;min-height:54px;border:3px solid var(--ink);border-radius:8px;padding:4px 14px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}#stF span{font-size:20px;font-weight:700}#stF .main{min-height:54px;padding:8px 26px;font-size:18px;border-radius:8px}
+#stR{margin-top:16px;font-size:17px;line-height:1.7;word-break:keep-all}#stR.ok,#stR.no{background:#fffaf0;border-left:8px solid #2f8f5a;border-radius:8px;padding:12px 16px}#stR.no{border-color:#c8452e}#stR .main{display:block;margin-top:12px;min-height:50px;padding:8px 26px;font-size:18px;border-radius:8px}
+.stE{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;margin:8px 0 16px}.stE strong{font:400 40px/1.2 "Black Han Sans",sans-serif}.stE strong+span{font-size:17px}.stN{display:flex;gap:10px;flex-wrap:wrap}.stN button{min-height:50px;padding:8px 24px;border-radius:8px;font-weight:700;font-size:17px}.stN button:not(.main){background:#fffaf0}#study .main{background:var(--brick);color:#fff}
+#homeB{margin:8px 0 0 6px;background:#8a5ab0;color:#fff;border-radius:6px;font-weight:700;padding:4px 14px;min-height:36px;pointer-events:auto;vertical-align:top}
 #hInfo{display:none}.inhome #hInfo{display:block;position:absolute;right:12px;top:12px;background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;text-align:right;font-size:14px;line-height:1.4}#hInfo b{display:block;font-size:17px}.inhome #mapbox,.inhome #navi,.inhome #cars,.inhome #ticket{display:none!important}
 #hbar{position:absolute;right:16px;bottom:22px;display:flex;gap:8px;pointer-events:auto}#hbar[hidden]{display:none}#hbar button{background:var(--card);border-radius:10px;font-weight:700;padding:0 16px;min-height:50px;box-shadow:0 3px 0 #33211a55;color:var(--ink)}#hbar #hA{background:#1d6b45;color:#fff}#hbar button[hidden]{display:none}
 .touch #hbar{bottom:200px;flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
@@ -1442,7 +1451,7 @@ const SHOPS=[[16,9,1],[-314,63,-1],[61,-229,1],[293,-34,-1],[296,200,-1],[45.4,1
 {const w=bake(batch,world.material);w.castShadow=w.receiveShadow=true}
 
 /* ---------- 상태 ---------- */
-const st={step:Array(50).fill(0),job:{},got:[0,0,0],read:[0,0,0,0],leaf:[0,0,0,0,0,0],fnd:[0,0,0,0],coal:[0,0,0,0,0],slab:0,bug:[0,0,0,0],vis:[0,0,0],hy:0,track:0,wall:0,buy:[0,0,0],ink:0,nest:[0,0,0],push:0,gold:[0,0,0],prop:[0,0,0],ex:{},drove:0,swim:0,won:0,paid:[],own:[],day:1,jobDay:{},home:{own:{},rent:{},furn:{},inv:{},seen:{},fed:0},x:0,z:9,hour:15};let HM=null;let y=0,vy=0,grounded=true,yaw=Math.PI,speed=0,ph=0,bike=null,camYaw=0,camP=.24,dragT=9,playing=false,busy=false,ringI=0,left=0,near=null,time=0,wasOn=0;
+const st={step:Array(50).fill(0),job:{},got:[0,0,0],read:[0,0,0,0],leaf:[0,0,0,0,0,0],fnd:[0,0,0,0],coal:[0,0,0,0,0],slab:0,bug:[0,0,0,0],vis:[0,0,0],hy:0,track:0,wall:0,buy:[0,0,0],ink:0,nest:[0,0,0],push:0,gold:[0,0,0],prop:[0,0,0],ex:{},drove:0,swim:0,won:0,paid:[],own:[],rk:null,study:{day:0,cnt:{},wrong:[],tot:{},seen:{}},day:1,jobDay:{},home:{own:{},rent:{},furn:{},inv:{},seen:{},fed:0},x:0,z:9,hour:15};let HM=null;let y=0,vy=0,grounded=true,yaw=Math.PI,speed=0,ph=0,bike=null,camYaw=0,camP=.24,dragT=9,playing=false,busy=false,ringI=0,left=0,near=null,time=0,wasOn=0;
 const wage=i=>i>25?3000:2000,W=n=>n.toLocaleString('ko-KR')+'원';
 const load=o=>{try{if(o&&o.step?.length>=3){for(const k in st)if(k in o)st[k]=o[k];while(st.step.length<50)st.step.push(0);st.step.forEach((v,i)=>{if(v==2&&!st.paid[i]){st.paid[i]=1;st.won+=wage(i)}})}}catch(e){}};
 try{load(JSON.parse(localStorage.getItem('cheongso1')))}catch(e){}
@@ -2064,7 +2073,7 @@ function homeStep(dt){const H_=HM,{P}=H_;const D=(...k)=>k.some(c=>keys.has(c))?
  const portrait=innerHeight>innerWidth,di=portrait?8.4:7,p=Math.max(.5,Math.min(1.25,camP));camP=p;const cx=H_.x,cz=H_.z,cy=.9;H_.cm.position.set(cx+Math.sin(camYaw)*Math.cos(p)*di,cy+Math.sin(p)*di,cz+Math.cos(camYaw)*Math.cos(p)*di);H_.cm.lookAt(cx,cy,cz);const q=H_.cm.position;for(const[k,m]of H_.caps)m.visible=!(k=='s'?q.z>P.D/2:k=='n'?q.z<-P.D/2:k=='e'?q.x>P.W/2:q.x<-P.W/2)||m.position.y<1}
 function homeAct(){const n=HM.near;if(!n)return;if(n.t=='out')leaveHome();else if(n.t=='put')putDown();else if(n.t=='eat')eat();else if(n.t=='item'){const t=n.item.f[0];if(t=='bed'||t=='futon')askSleep();else if(t=='shelf'){const q=QUESTS[(Math.random()*44)|0];say('책장에서 꺼낸 책: '+q.title,q.why,[['다른 책 읽기',homeAct,1],['책 덮기',close]])}else if(t=='piano'){tune();toast('딩동댕동! 피아노를 쳤어요.')}else if(t=='tv')say('보령 아침 방송','오늘의 살림 이야기예요.\n'+['버는 돈보다 쓰는 돈이 적으면 남은 돈을 모을 수 있어요.','월세는 매주 나가지만, 집을 사면 더 내지 않아도 돼요. 대신 한꺼번에 큰돈이 들어요.','꼭 필요한 것과 갖고 싶은 것을 나누어 보면 돈을 아낄 수 있어요.','집을 팔 때는 도와준 중개사에게 중개료를 내요. 그래서 산 값을 다 돌려받지는 못해요.'][st.day%4],[['끄기',close,1]]);else if(t=='cat')toast('골골골. 고양이가 기분 좋아해요.')}}
 let actx=null;function tune(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();[262,330,392,523,392,523].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.2;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.38);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
-function eat(){if(st.home.fed==st.day){toast('오늘은 벌써 든든하게 먹었어요.');return}say('무엇을 해 먹을까요?','든든하게 먹으면 힘이 나서 오늘 일당을 10% 더 받아요.\n가진 돈: '+W(st.won),[...[['돌김 주먹밥',300],['키조개죽',600],['굴밥과 까나리액젓 무침',900]].map(([n,p],i)=>[n+' '+W(p),()=>{if(st.won<p){close();toast('돈이 모자라요. 직업 체험으로 일당을 벌어 보세요.');return}st.won-=p;st.home.fed=st.day;save();tickets();close();toast(n+obj(n)+' 맛있게 먹었어요! 오늘 일당이 10% 늘어요.',3500)},i==0]),['다음에 할게요',close]])}
+function eat(){if(st.home.fed==st.day){toast('오늘은 벌써 든든하게 먹었어요.');return}say('무엇을 해 먹을까요?','든든하게 먹으면 힘이 나서 오늘 일당을 10% 더 받아요.\n가진 돈: '+W(st.won),[...[['돌김 주먹밥',300],['키조개죽',600],['굴밥과 까나리액젓 무침',900]].map(([n,p],i)=>[n+' '+W(p),()=>{if(st.won<p){close();toast('돈이 모자라요. 공부나 직업 체험으로 돈을 벌어 보세요.');return}st.won-=p;st.home.fed=st.day;save();tickets();close();toast(n+obj(n)+' 맛있게 먹었어요! 오늘 일당이 10% 늘어요.',3500)},i==0]),['다음에 할게요',close]])}
 function askSleep(){say('이제 잘까요?','자고 나면 다음 날 아침 7시가 돼요.\n새날이 되면 직업마다 일당을 다시 받을 수 있어요.',[['잠자기',()=>{close();busy=true;$('night').classList.add('on');setTimeout(()=>{st.hour=7;const m=newDay(1);save();tickets();homeUI();$('night').classList.remove('on');busy=false;toast(`${st.day}일째 아침이에요. 푹 잤어요!`+(m?' '+m:''),4500)},window.__hold?30:1300)},1],['더 있다가',close]])}
 /* 날이 바뀜: 월세 내기 */
 const tick_=h=>{if(h>=24){h-=24;const m=newDay();if(m)toast(m,5000)}return h};
@@ -2092,7 +2101,148 @@ function furnUI(){$('fWon').textContent=W(st.won);$('fList').replaceChildren(...
 /* 가구 그림: 작은 화면에 한 번씩 그려 둠 */
 const thumbs={};let tR;function thumb(t){if(thumbs[t])return thumbs[t];const s=new T.Scene(),c=new T.PerspectiveCamera(30,150/110,.1,30),F_=FURN[t];s.add(new T.HemisphereLight(0xffffff,0xc9b89a,1.5),(()=>{const l=new T.DirectionalLight(0xffffff,1.3);l.position.set(2,4,3);return l})());furnG(t,s);const h=Math.max(...F_[5].map(q=>q[5]+q[1]/2)),r=Math.max(Math.hypot(F_[2],F_[3])*.62,h*.72);c.position.set(r*1.9,h/2+r*1.7,r*3.1);c.lookAt(0,h*.45,0);if(!tR){tR=new T.WebGLRenderTarget(300,220,{samples:4});tR.texture.colorSpace=T.SRGBColorSpace}
  const old=R.getRenderTarget(),cc=R.getClearColor(new T.Color()),ca=R.getClearAlpha();s.background=new T.Color(0xf4e8cc);R.setRenderTarget(tR);R.render(s,c);const px=new Uint8Array(300*220*4);R.readRenderTargetPixels(tR,0,0,300,220,px);R.setRenderTarget(old);R.setClearColor(cc,ca);const v=document.createElement('canvas');v.width=300;v.height=220;const g=v.getContext('2d'),im=g.createImageData(300,220),q=n=>{n/=255;return 255*(n<=.0031308?n*12.92:1.055*Math.pow(n,1/2.4)-.055)};for(let j=0;j<220;j++)for(let i=0;i<300;i++){const a=((219-j)*300+i)*4,b=(j*300+i)*4;im.data[b]=q(px[a]);im.data[b+1]=q(px[a+1]);im.data[b+2]=q(px[a+2]);im.data[b+3]=255}g.putImageData(im,0,0);return thumbs[t]=v}
-$('eX').onclick=eShut;$('fX').onclick=fShut;$('homeB').onclick=()=>openEstate(HM?HM.i:null);$('hC').onclick=()=>{if(!busy)leaveHome()};
+$('eX').onclick=eShut;$('fX').onclick=fShut;/* ================= 공부해서 돈 벌기 =================
+   문제를 더하려면 아래 BANK에 [문제, 정답, [오답 셋], 풀이]를 넣으면 돼요. */
+const BANK={
+사회:[
+['나라의 주인으로서 국민이 대표를 직접 뽑는 일을 무엇이라고 하나요?','선거',['재판','조약','예산'],'선거는 국민이 자신을 대신해 일할 사람을 뽑는 일이라서 민주주의의 꽃이라고도 불러요.'],
+['우리나라에서 대통령 선거에 투표할 수 있는 나이는 몇 살부터인가요?','만 18세',['만 15세','만 20세','만 25세'],'우리나라는 만 18세가 되면 투표할 수 있어요.'],
+['선거의 네 가지 원칙이 아닌 것은 무엇인가요?','공개 선거',['보통 선거','평등 선거','직접 선거'],'누구에게 투표했는지 알 수 없게 하는 비밀 선거가 원칙이에요. 보통, 평등, 직접, 비밀을 기억하세요.'],
+['법을 만드는 일을 하는 국가 기관은 어디인가요?','국회',['법원','정부','경찰서'],'국회는 국민이 뽑은 국회의원이 모여 법을 만들고 고치는 곳이에요.'],
+['법에 따라 재판을 하는 국가 기관은 어디인가요?','법원',['국회','교육청','시청'],'법원은 다툼이 생겼을 때 법에 따라 판단해 줘요.'],
+['법에 따라 나라 살림을 맡아 하는 국가 기관은 어디인가요?','정부',['국회','법원','방송국'],'정부는 대통령과 여러 부처로 이루어져 있고, 법에 따라 나라의 일을 해 나가요.'],
+['국회, 정부, 법원이 일을 나누어 맡는 가장 큰 까닭은 무엇인가요?','한 기관이 힘을 마음대로 쓰지 못하게 하려고',['일하는 사람 수를 줄이려고','건물을 여러 채 지으려고','세금을 더 많이 걷으려고'],'서로 견제하고 균형을 이루어 국민의 자유와 권리를 지키려는 것이에요. 이것을 권력 분립이라고 해요.'],
+['우리 고장의 일을 맡기려고 주민이 직접 뽑는 사람은 누구인가요?','시장과 시의원',['판사와 검사','장관과 차관','외교관과 대사'],'주민이 뽑은 대표가 고장의 일을 스스로 해 나가는 것을 지방 자치라고 해요.'],
+['다수결로 정할 때 꼭 함께 지켜야 할 태도는 무엇인가요?','소수의 의견도 존중한다',['가장 빨리 말한 사람을 따른다','반대한 사람은 빼고 진행한다','어른의 뜻대로 정한다'],'다수의 의견이 늘 옳은 것은 아니어서, 충분히 이야기하고 소수의 의견도 살펴야 해요.'],
+['세계에서 가장 넓은 바다는 무엇인가요?','태평양',['대서양','인도양','북극해'],'태평양은 지구에서 가장 넓은 바다이고, 우리나라의 동쪽으로 이어져요.'],
+['세계에서 땅이 가장 넓은 나라는 어디인가요?','러시아',['캐나다','중국','브라질'],'러시아는 유럽과 아시아에 걸쳐 있는, 땅이 가장 넓은 나라예요.'],
+['적도가 지나는 대륙이 아닌 곳은 어디인가요?','유럽',['아프리카','남아메리카','아시아'],'유럽은 북반구에 있어서 적도와 떨어져 있어요. 적도는 아프리카, 아시아의 섬, 남아메리카를 지나요.'],
+['지구 위의 위치를 나타내려고 그은 가로선을 무엇이라고 하나요?','위선',['경선','국경선','등고선'],'가로로 그은 선은 위선, 세로로 그은 선은 경선이에요.'],
+['경도 0도의 기준이 되는 선을 무엇이라고 하나요?','본초 자오선',['적도','날짜 변경선','북회귀선'],'영국 그리니치를 지나는 본초 자오선이 경도의 기준이에요.'],
+['일 년 내내 덥고 비가 많이 와서 열대림이 자라는 기후는 무엇인가요?','열대 기후',['건조 기후','한대 기후','냉대 기후'],'적도 가까이는 햇볕을 많이 받아 일 년 내내 더워요.'],
+['비가 아주 적게 내려 사막이나 초원이 나타나는 기후는 무엇인가요?','건조 기후',['온대 기후','열대 기후','한대 기후'],'건조 기후 지역에서는 물을 구하기 쉬운 오아시스 주변에 모여 살기도 해요.'],
+['우리나라와 가장 가까이 있는 이웃 나라끼리 묶은 것은 무엇인가요?','중국, 일본, 러시아',['미국, 캐나다, 멕시코','영국, 프랑스, 독일','브라질, 칠레, 페루'],'우리나라는 북쪽으로 중국과 러시아, 동쪽 바다 건너로 일본과 가까워요.'],
+['전쟁을 막고 세계 평화를 지키려고 1945년에 만든 국제기구는 무엇인가요?','국제 연합(UN)',['국제 축구 연맹(FIFA)','세계 무역 기구(WTO)','유럽 연합(EU)'],'국제 연합은 제2차 세계 대전이 끝난 뒤 평화를 위해 만들어졌어요.'],
+['가계와 기업이 만나 물건과 서비스를 사고파는 곳을 무엇이라고 하나요?','시장',['공장','창고','세관'],'눈에 보이는 전통 시장뿐 아니라 온라인 쇼핑도 시장이에요.'],
+['같은 물건을 고를 때 합리적인 선택이라고 보기 어려운 것은 무엇인가요?','광고만 보고 바로 산다',['가격과 품질을 견주어 본다','꼭 필요한지 생각해 본다','쓴 사람의 후기를 찾아본다'],'가진 돈은 정해져 있으니 가격, 품질, 필요한 정도를 따져 보고 골라야 해요.'],
+['다른 나라에 물건을 파는 것을 무엇이라고 하나요?','수출',['수입','소비','저축'],'다른 나라에 파는 것은 수출, 다른 나라에서 사 오는 것은 수입이에요.'],
+['환경과 미래 세대까지 생각하며 살아가는 발전을 무엇이라고 하나요?','지속가능한 발전',['고속 성장','대량 생산','도시 집중'],'지금 필요한 것을 채우면서도 다음 세대가 쓸 자연과 자원을 남겨 두는 발전이에요.'],
+['보령에 있는 우리나라 첫 석탄박물관은 무엇을 알려 주는 곳인가요?','석탄이 만들어지고 캐던 이야기',['배를 만드는 방법','도자기를 굽는 방법','비행기의 역사'],'성주에 있는 보령석탄박물관에서는 탄광에서 일하던 사람들의 삶을 볼 수 있어요.'],
+['여름마다 대천해수욕장에서 열리는 보령의 축제는 무엇인가요?','보령머드축제',['진주남강유등축제','화천산천어축제','안동탈춤축제'],'보령 갯벌의 고운 진흙을 살린 축제로, 외국에서도 많이 찾아와요.'],
+['대천항과 원산도를 바다 밑으로 잇는 길은 무엇인가요?','보령해저터널',['거가대교','남산터널','서해대교'],'2021년에 열린 보령해저터널은 길이가 약 7km예요.'],
+['조선 시대 충청도 바다를 지키던 수군이 있던 보령의 성은 어디인가요?','충청수영성',['수원화성','남한산성','진주성'],'오천항에 있는 충청수영성은 서해 바닷길을 지키던 곳이에요.'],
+['바닷물이 갈라져 석대도까지 길이 열리는 보령의 바닷가는 어디인가요?','무창포',['경포','해운대','정동진'],'밀물과 썰물의 차이가 큰 날, 바다 밑 땅이 드러나 길처럼 이어져요.'],
+['청산리에서 독립군을 이끌었고 보령 청소면에 묘가 있는 분은 누구인가요?','김좌진 장군',['이순신 장군','강감찬 장군','을지문덕 장군'],'김좌진 장군은 1920년 청산리에서 일본군과 싸워 크게 이긴 독립운동가예요.']],
+과학:[
+['지구가 하루에 한 바퀴 스스로 도는 것을 무엇이라고 하나요?','자전',['공전','회전축','남중'],'지구는 하루에 한 바퀴 자전해서 낮과 밤이 생겨요.'],
+['낮과 밤이 생기는 까닭은 무엇인가요?','지구가 자전하기 때문에',['지구가 공전하기 때문에','달이 지구를 돌기 때문에','태양이 지구를 돌기 때문에'],'햇빛을 받는 쪽은 낮, 받지 못하는 쪽은 밤이 돼요.'],
+['지구가 태양을 한 바퀴 도는 데 걸리는 시간은 얼마인가요?','약 1년',['약 하루','약 한 달','약 10년'],'지구가 태양 둘레를 도는 것을 공전이라고 하고 1년이 걸려요.'],
+['하루 동안 태양은 하늘에서 어느 쪽으로 움직이는 것처럼 보이나요?','동쪽에서 서쪽으로',['서쪽에서 동쪽으로','북쪽에서 남쪽으로','남쪽에서 북쪽으로'],'지구가 서쪽에서 동쪽으로 자전하니까 태양은 반대로 움직이는 것처럼 보여요.'],
+['달의 모양은 며칠쯤을 주기로 되풀이되나요?','약 30일',['약 7일','약 15일','약 365일'],'달은 초승달, 상현달, 보름달, 하현달, 그믐달 순서로 바뀌며 약 30일마다 되풀이돼요.'],
+['계절이 바뀌는 까닭은 무엇인가요?','자전축이 기울어진 채 공전하기 때문에',['지구와 태양이 여름에 가까워지기 때문에','지구가 하루에 한 바퀴 돌기 때문에','달이 햇빛을 가리기 때문에'],'자전축이 기울어진 채 태양을 돌아서 태양이 떠 있는 높이가 달라져요.'],
+['여름에 기온이 높은 까닭으로 알맞은 것은 무엇인가요?','태양의 남중 고도가 높아서',['낮의 길이가 짧아서','태양이 더 커져서','바람이 불지 않아서'],'태양이 높이 뜨면 같은 넓이의 땅이 햇빛을 더 많이 받고 낮도 길어요.'],
+['푸른색 리트머스 종이를 붉게 바꾸는 용액은 무엇인가요?','식초',['비눗물','석회수','빨랫비누 물'],'산성 용액은 푸른색 리트머스 종이를 붉게 바꿔요.'],
+['페놀프탈레인 용액을 붉게 바꾸는 용액은 무엇인가요?','석회수',['레몬즙','식초','사이다'],'염기성 용액은 페놀프탈레인 용액을 붉게 바꿔요.'],
+['속이 쓰릴 때 먹는 제산제는 어떤 성질을 이용한 것인가요?','염기성으로 산을 약하게 한다',['산성으로 산을 세게 한다','물을 얼린다','열을 낸다'],'위에서 나온 산을 염기성인 제산제가 약하게 해 줘요.'],
+['대리석 조각상을 산성비에서 지키려고 유리 집을 씌우는 까닭은 무엇인가요?','대리석이 산성 용액에 녹기 때문에',['대리석이 햇빛에 타기 때문에','대리석이 자석에 붙기 때문에','대리석이 염기성에 얼기 때문에'],'대리석은 산성 용액을 만나면 기포가 생기며 녹아요.'],
+['식물이 빛을 이용해 스스로 양분을 만드는 일을 무엇이라고 하나요?','광합성',['증산 작용','소화','발효'],'식물은 빛, 물, 이산화 탄소로 양분을 만들고 산소를 내보내요.'],
+['잎에 있는 물이 기공을 통해 밖으로 나가는 일을 무엇이라고 하나요?','증산 작용',['광합성','꽃가루받이','싹트기'],'증산 작용은 뿌리에서 흡수한 물이 식물 꼭대기까지 올라가게 도와줘요.'],
+['뿌리가 하는 일이 아닌 것은 무엇인가요?','꽃가루를 옮긴다',['물을 흡수한다','식물을 지지한다','양분을 저장하기도 한다'],'고구마와 무는 뿌리에 양분을 저장해요. 꽃가루는 곤충이나 바람이 옮겨요.'],
+['전지 두 개를 어떻게 이으면 전구가 더 밝아지나요?','한 줄로 잇는 직렬연결',['나란히 잇는 병렬연결','같은 극끼리 마주 보게 연결','전선 없이 가까이 두기'],'전지를 직렬로 이으면 하나일 때보다 전구가 더 밝아요.'],
+['전구 두 개를 병렬로 이었을 때 한 전구를 빼면 다른 전구는 어떻게 되나요?','그대로 켜져 있다',['바로 꺼진다','깜빡인다','두 배로 어두워진다'],'병렬연결은 전기가 다니는 길이 따로 있어서 나머지 전구는 계속 켜져요.'],
+['전기가 잘 통하는 물체는 무엇인가요?','철 못',['지우개','나무젓가락','유리컵'],'철, 구리, 알루미늄 같은 금속은 전기가 잘 통해요.'],
+['전자석이 영구 자석과 다른 점은 무엇인가요?','전기가 흐를 때만 자석이 된다',['극을 바꿀 수 없다','철을 끌어당기지 못한다','세기를 바꿀 수 없다'],'전자석은 세기와 극을 바꿀 수 있어서 기중기, 스피커, 전동기에 쓰여요.'],
+['물체가 타는 데 꼭 필요한 세 가지가 아닌 것은 무엇인가요?','이산화 탄소',['탈 물질','산소','발화점보다 높은 온도'],'탈 물질, 산소, 발화점 이상의 온도 가운데 하나라도 없애면 불이 꺼져요.'],
+['알코올램프의 뚜껑을 덮으면 불이 꺼지는 까닭은 무엇인가요?','산소를 막기 때문에',['탈 물질을 없애기 때문에','온도를 높이기 때문에','빛을 가리기 때문에'],'산소가 더 들어오지 못하면 탈 수 없어요.'],
+['불이 났을 때 알맞은 행동은 무엇인가요?','젖은 수건으로 코와 입을 막고 몸을 낮춘다',['승강기를 타고 빨리 내려간다','옷장 안에 숨는다','창문을 모두 열어 둔다'],'연기는 위로 올라가니 몸을 낮추고, 승강기 대신 계단으로 나가야 해요.'],
+['속력은 무엇으로 구하나요?','이동 거리 ÷ 걸린 시간',['걸린 시간 ÷ 이동 거리','이동 거리 × 걸린 시간','이동 거리 + 걸린 시간'],'같은 시간에 더 멀리 갈수록 속력이 커요.'],
+['3시간 동안 180km를 간 자동차의 속력은 얼마인가요?','60km/h',['54km/h','90km/h','183km/h'],'180 ÷ 3 = 60이니 한 시간에 60km를 가는 빠르기예요.'],
+['우리 몸에서 음식물 속 영양소를 흡수하는 곳은 어디인가요?','작은창자',['식도','폐','방광'],'작은창자 안쪽에는 융털이 있어 영양소를 잘 흡수해요.'],
+['온몸으로 혈액을 내보내는 기관은 무엇인가요?','심장',['간','콩팥','위'],'심장이 뛰면서 혈액이 온몸을 돌아 산소와 영양소를 날라요.'],
+['공기를 이루는 기체 가운데 가장 많은 것은 무엇인가요?','질소',['산소','이산화 탄소','수소'],'공기의 약 78%는 질소, 약 21%는 산소예요.'],
+['풍선에 넣으면 공기보다 가벼워 떠오르는 기체는 무엇인가요?','헬륨',['이산화 탄소','산소','부탄가스'],'헬륨은 공기보다 가볍고 잘 타지 않아서 풍선이나 비행선에 넣어요.'],
+['보령 갯벌이 넓게 드러나는 때는 언제인가요?','바닷물이 빠진 썰물 때',['바닷물이 차오른 밀물 때','비가 많이 온 날','바람이 세게 부는 날'],'달과 태양이 끌어당기는 힘 때문에 바닷물이 들고 나며 갯벌이 드러나요.']],
+영어:[
+['친구에게 생일이 언제인지 물을 때 알맞은 말은 무엇인가요?','When is your birthday?',['Where is your birthday?','Who is your birthday?','How is your bag?'],"when은 '언제'를 물을 때 써요."],
+['"I\'m in the sixth grade."는 무슨 뜻인가요?','나는 6학년이에요.',['나는 여섯 살이에요.','나는 6반이에요.','나는 6등이에요.'],"grade는 '학년'이에요. 6학년은 sixth grade예요."],
+['길을 물을 때 알맞은 말은 무엇인가요?','How can I get to the station?',['How old is the station?','What time do you get up?','Can I have the station?'],"How can I get to ~?는 '~에 어떻게 가나요?'예요."],
+['"Go straight and turn left."는 어떻게 가라는 말인가요?','곧장 가다가 왼쪽으로 도세요.',['곧장 가다가 오른쪽으로 도세요.','뒤로 돌아가세요.','왼쪽으로 돈 다음 멈추세요.'],'straight는 곧장, left는 왼쪽, right는 오른쪽이에요.'],
+['What would you like to eat? 에 알맞은 대답은 무엇인가요?',"I'd like a hamburger.",["I'm thirteen years old.",'It is on Monday.',"She's my sister."],"무엇을 먹고 싶은지 물었으니 I'd like ~로 대답해요."],
+['Why are you happy? 에 알맞은 대답은 무엇인가요?','Because I got a present.',['At seven o\'clock.','Next to the bank.','By bus.'],"why는 까닭을 묻는 말이라서 because로 대답해요."],
+['How often do you exercise? 에 알맞은 대답은 무엇인가요?','Three times a week.',['For my mother.','In the park.','It is five dollars.'],"how often은 '얼마나 자주'를 물어요."],
+['"일주일에 한 번"을 영어로 바르게 쓴 것은 무엇인가요?','once a week',['one the week','first a week','week a once'],'한 번은 once, 두 번은 twice, 세 번은 three times예요.'],
+['두 사람의 키를 견주는 말로 알맞은 것은 무엇인가요?','Tom is taller than Jim.',['Tom is tall than Jim.','Tom is taller Jim than.','Tom is the tall Jim.'],"'~보다 더'는 낱말에 -er을 붙이고 than을 써요."],
+['big의 비교하는 말로 알맞은 것은 무엇인가요?','bigger',['biger','more big','bigest'],'big은 g를 한 번 더 쓰고 -er을 붙여 bigger가 돼요.'],
+['장래 희망을 묻는 말은 무엇인가요?','What do you want to be?',['What do you want to eat?','What day is it today?','What color do you like?'],"want to be는 '되고 싶다'라는 뜻이에요."],
+['"I want to be a firefighter."라고 말한 사람이 되고 싶은 것은 무엇인가요?','소방관',['경찰관','요리사','조종사'],'fire(불)와 싸우는 사람, 소방관이에요.'],
+['아픈 친구에게 해 줄 말로 알맞은 것은 무엇인가요?','You should get some rest.',['You should eat ice cream all day.','Nice to meet you.','Happy birthday to you.'],"You should ~는 '~하는 게 좋겠어'라고 조언할 때 써요."],
+['"I have a headache."는 어디가 아프다는 말인가요?','머리',['배','이','다리'],'headache는 두통, stomachache는 배탈, toothache는 치통이에요.'],
+['방학 계획을 묻는 말은 무엇인가요?','What are you going to do this vacation?',['What did you do yesterday?','What are you doing now?','What is this?'],"be going to는 앞으로 할 일을 말할 때 써요."],
+['"I\'m going to visit my grandparents."는 언제 일을 말하나요?','앞으로 할 일',['어제 한 일','지금 하는 일','매일 하는 일'],"be going to는 '~할 거예요'라는 뜻이에요."],
+['go의 지난 일을 나타내는 말은 무엇인가요?','went',['goed','gone to','going'],"'갔다'는 went예요. goed라고 하지 않아요."],
+['"I went to the beach yesterday."는 무슨 뜻인가요?','나는 어제 바닷가에 갔어요.',['나는 내일 바닷가에 갈 거예요.','나는 바닷가에 살아요.','나는 지금 바닷가에 있어요.'],'yesterday는 어제, went는 갔다예요.'],
+['값을 물을 때 알맞은 말은 무엇인가요?','How much is it?',['How many are you?','How far is it?','How is the weather?'],'how much는 값이나 양을 물을 때 써요.'],
+['환경을 지키자는 말로 알맞은 것은 무엇인가요?','We should save water.',['We should waste paper.','We should leave the lights on.','We should throw trash.'],'save는 아끼다, waste는 낭비하다예요.'],
+['"Turn off the light."는 무엇을 하라는 말인가요?','불을 끄세요.',['불을 켜세요.','문을 여세요.','조용히 하세요.'],'turn off는 끄다, turn on은 켜다예요.'],
+['Whose bag is this? 에 알맞은 대답은 무엇인가요?',"It's Minji's.",["It's Tuesday.","It's sunny.","It's under the desk."],"whose는 '누구의'를 물어요. 이름 뒤에 's를 붙이면 '~의 것'이에요."],
+['3월을 영어로 바르게 쓴 것은 무엇인가요?','March',['May','Monday','Match'],'3월은 March, 5월은 May예요.'],
+['May 5th를 바르게 읽은 것은 무엇인가요?','May fifth',['May five','Five May','May fiveth'],'날짜는 순서를 나타내는 말로 읽어서 fifth라고 해요.'],
+['"What time do you get up?"은 무엇을 묻는 말인가요?','몇 시에 일어나는지',['몇 시에 자는지','어디에 사는지','무엇을 먹는지'],'get up은 일어나다, go to bed는 잠자리에 들다예요.'],
+['초대를 거절하며 할 수 있는 말은 무엇인가요?',"Sorry, I can't.",['Sure, I can.','Sounds good.',"That's great."],"Sure와 Sounds good은 좋다고 답하는 말이에요."],
+['빈칸에 알맞은 말은 무엇인가요? "Welcome to Boryeong! ___ to the mud festival?"','Do you want to go',['Are you want go','Does you want going','You do go want'],"'가고 싶나요?'는 Do you want to go ~?예요."],
+['"The library is next to the school."에서 도서관은 어디에 있나요?','학교 옆',['학교 안','학교 뒤','학교에서 먼 곳'],'next to는 옆, behind는 뒤, between은 사이예요.']]};
+/* 수학은 숫자를 바꾸어 가며 새 문제를 만듦. n이 있으면 답을 직접 씀 */
+const fr_=(a,b)=>`<span class="fr" role="img" aria-label="${b}분의 ${a}"><b>${a}</b><i>${b}</i></span>`,gcd_=(a,b)=>b?gcd_(b,a%b):a,FR_=(a,b)=>{const g=gcd_(a,b);a/=g;b/=g;const w=Math.floor(a/b);return b==1?''+a:w?`${w}${fr_(a-w*b,b)}`:fr_(a,b)},rI=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),r1=v=>Math.round(v*1000)/1000,pick1=L=>L[Math.floor(Math.random()*L.length)];
+const four=(ok,L)=>{const s=[...new Set(L)].filter(v=>v!=ok).slice(0,3);return s.length==3?s:null};
+const MATH=[
+()=>{const b=rI(3,9),a=rI(1,b-1),n=rI(2,5);if(gcd_(a,b)>1)return null;const w=four(FR_(a,b*n),[FR_(a*n,b),FR_(b*n,a),FR_(a+n,b),FR_(a,b+n),FR_(b,a*n)]);return w&&{q:`${fr_(a,b)} ÷ ${n} 의 값을 구하세요.`,a:FR_(a,b*n),w,why:`나누기 ${n} 대신 곱하기 ${fr_(1,n)} 을 해요. ${fr_(a,b)} × ${fr_(1,n)} = ${FR_(a,b*n)}`}},
+()=>{const b=rI(3,9),a=rI(1,b-1),d=rI(3,9),c=rI(1,d-1);if(gcd_(a,b)>1||gcd_(c,d)>1||a*d==b*c)return null;const w=four(FR_(a*d,b*c),[FR_(a*c,b*d),FR_(b*c,a*d),FR_(a*d,b+c),FR_(a+d,b*c)]);return w&&{q:`${fr_(a,b)} ÷ ${fr_(c,d)} 의 값을 구하세요.`,a:FR_(a*d,b*c),w,why:`나누는 분수의 분모와 분자를 바꾸어 곱해요. ${fr_(a,b)} × ${fr_(d,c)} = ${FR_(a*d,b*c)}`}},
+()=>{const n=rI(2,9),x=rI(12,89)/10;return{q:`${r1(x*n)} ÷ ${n} 의 값을 구하세요.`,n:x,why:`${Math.round(x*n*10)} ÷ ${n} = ${Math.round(x*10)} 이고, 나누어지는 수가 ${fr_(1,10)}배이니 몫도 ${fr_(1,10)}배인 ${x}예요.`}},
+()=>{const d=rI(2,9),x=rI(3,19);return{q:`${r1(x*d/10)} ÷ ${d/10} 의 값을 구하세요.`,n:x,why:`두 수에 똑같이 10을 곱하면 ${x*d} ÷ ${d} = ${x}예요.`}},
+()=>{const t=pick1([20,25,40,50]),k=rI(2,t-3);return{q:`학생 ${t}명 가운데 ${k}명이 안경을 썼어요. 안경을 쓴 학생은 몇 %인가요?`,n:r1(k/t*100),u:'%',why:`${fr_(k,t)} × 100 = ${r1(k/t*100)}(%)`}},
+()=>{const t=pick1([80,120,200,300,400]),k=pick1([15,25,30,35,45,60]);return{q:`학생 ${t}명이 좋아하는 특산품을 원그래프로 나타냈더니 김이 ${k}%였어요. 김을 좋아하는 학생은 몇 명인가요?`,n:t*k/100,u:'명',why:`${k}%는 ${k/100}이니 ${t} × ${k/100} = ${t*k/100}(명)이에요.`}},
+()=>{const p=pick1([4000,5000,8000,10000,12000]),k=pick1([10,20,25,30]);return{q:`${p.toLocaleString()}원짜리 물건을 ${k}% 싸게 팔아요. 얼마를 내면 되나요?`,n:p*(100-k)/100,u:'원',why:`${k}%를 깎으면 ${100-k}%만 내요. ${p.toLocaleString()} × ${(100-k)/100} = ${(p*(100-k)/100).toLocaleString()}(원)`}},
+()=>{const a=rI(3,12),b=rI(3,10),c=rI(2,9);return{q:`가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm인 직육면체의 부피는 몇 cm³인가요?`,n:a*b*c,u:'cm³',why:`부피는 가로 × 세로 × 높이예요. ${a} × ${b} × ${c} = ${a*b*c}(cm³)`}},
+()=>{const a=rI(2,9),b=rI(2,8),c=rI(2,7);return{q:`가로 ${a}cm, 세로 ${b}cm, 높이 ${c}cm인 직육면체의 겉넓이는 몇 cm²인가요?`,n:2*(a*b+b*c+a*c),u:'cm²',why:`서로 다른 세 면의 넓이를 더해 2배 해요. (${a*b} + ${b*c} + ${a*c}) × 2 = ${2*(a*b+b*c+a*c)}(cm²)`}},
+()=>{const a=rI(2,9),b=rI(2,9),k=rI(2,8);if(a==b)return null;return{q:`비례식 ${a} : ${b} = ${a*k} : □ 에서 □에 알맞은 수는 얼마인가요?`,n:b*k,why:`앞의 수가 ${k}배가 되었으니 뒤의 수도 ${k}배예요. ${b} × ${k} = ${b*k}`}},
+()=>{const a=rI(1,6),b=rI(a+1,9),k=rI(2,9);if(gcd_(a,b)>1)return null;return{q:`조개 ${(a+b)*k}개를 형과 동생이 ${b} : ${a} 로 나누어 가져요. 형은 몇 개를 갖나요?`,n:b*k,u:'개',why:`전체를 ${b} + ${a} = ${a+b}로 보면 형은 ${fr_(b,a+b)} 이에요. ${(a+b)*k} × ${fr_(b,a+b)} = ${b*k}(개)`}},
+()=>{const r=rI(2,15);return{q:`반지름이 ${r}cm인 원의 둘레(원주)는 몇 cm인가요? (원주율 3.14)`,n:r1(r*2*3.14),u:'cm',why:`원주는 지름 × 원주율이에요. ${r*2} × 3.14 = ${r1(r*2*3.14)}(cm)`}},
+()=>{const r=rI(2,10);return{q:`반지름이 ${r}cm인 원의 넓이는 몇 cm²인가요? (원주율 3)`,n:r*r*3,u:'cm²',why:`원의 넓이는 반지름 × 반지름 × 원주율이에요. ${r} × ${r} × 3 = ${r*r*3}(cm²)`}},
+()=>{const n=rI(3,9),N=['','','','삼','사','오','육','칠','팔','구'][n],p=Math.random()<.5,k=pick1(['면','모서리','꼭짓점']),v=p?{면:n+2,모서리:3*n,꼭짓점:2*n}[k]:{면:n+1,모서리:2*n,꼭짓점:n+1}[k];return{q:`${N}각${p?'기둥':'뿔'}의 ${k}${k=='모서리'?'는':k=='면'?'은':'은'} 모두 몇 개인가요?`,n:v,u:'개',why:p?`각기둥은 밑면이 2개라서 면은 ${n+2}개, 모서리는 ${3*n}개, 꼭짓점은 ${2*n}개예요.`:`각뿔은 밑면이 1개라서 면은 ${n+1}개, 모서리는 ${2*n}개, 꼭짓점은 ${n+1}개예요.`}},
+()=>{const v=pick1([60,72,84,90]),t=pick1([5,10,15,20]);return{q:`한 시간에 ${v}km를 가는 기차가 청소역에서 출발했어요. ${t}분 동안 몇 km를 가나요?`,n:v*t/60,u:'km',why:`${t}분은 한 시간의 ${FR_(t,60)}이에요. ${v} × ${FR_(t,60)} = ${v*t/60}(km)`}},
+()=>{const k=pick1([25000,50000]),c=rI(2,9);return{q:`축척이 1 : ${k.toLocaleString()}인 지도에서 ${c}cm는 실제로 몇 km인가요?`,n:k*c/100000,u:'km',why:`${c} × ${k.toLocaleString()} = ${(k*c).toLocaleString()}(cm)이고, 100,000cm가 1km이니 ${k*c/100000}km예요.`}}];
+const SUBJ=['수학','사회','과학','영어'],SCOL={수학:'#2f6fdb',사회:'#b0472e',과학:'#2f8f5a',영어:'#8a5ab0'},SCNT={수학:'계산과 도형, 비율',사회:'민주주의, 세계, 보령',과학:'지구, 생물, 전기, 산과 염기',영어:'묻고 답하기, 낱말'},SETN=5,PAYN=3;
+let SQ=null;const sdy=()=>{const s=st.study;if(s.day!=st.day){s.day=st.day;s.cnt={}}return s},desk_=()=>Object.entries(st.home.furn||{}).some(([i,L])=>homeSt(+i)&&(L||[]).some(f=>f[0]=='desk'||f[0]=='pc'));
+const shuf=L=>{const a=[...L];for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function mkQ(s,n){if(s=='수학')return shuf(MATH.map((_,i)=>i)).slice(0,n).map(i=>{let q;do q=MATH[i]();while(!q);return{...q,s}});
+ /* 못 본 문제를 먼저, 그다음은 오래된 문제부터 */const seen=st.study.seen[s]=st.study.seen[s]||[],all=BANK[s].map((_,i)=>i),fresh=shuf(all.filter(i=>!seen.includes(i))),L=[...fresh,...seen.filter(i=>all.includes(i))].slice(0,n);st.study.seen[s]=[...seen.filter(i=>!L.includes(i)),...L];return L.map(i=>{const[q,a,w,why]=BANK[s][i];return{q,a,w,why,s,i}})}
+function openStudy(){if(busy||zip||gon||J)return;busy=true;keys.clear();speed=0;$('toast').classList.remove('show');$('study').hidden=false;SQ=null;studyHome();$('stX').focus({preventScroll:true})}
+function studyShut(){SQ=null;$('study').hidden=true;busy=false;tickets();document.activeElement?.blur()}
+function studyHome(){const s=sdy();$('stT').textContent='공부해서 돈 벌기';$('stW').textContent='가진 돈 '+W(st.won);
+ $('stB').innerHTML=`<p class="stP">6학년 문제 다섯 개를 풀어요. 한 번에 맞히면 300원, 두 번째에 맞히면 100원이고, 다섯 개를 모두 한 번에 맞히면 500원을 더 받아요.${desk_()?' 집에 책상이 있어서 10%를 더 받아요.':' 집에 책상을 놓으면 10%를 더 받아요.'}</p><div id="stL"></div>`;
+ $('stL').append(...SUBJ.map(k=>{const b=document.createElement('button'),left=PAYN-(s.cnt[k]||0),t=s.tot[k]||[0,0];b.style.setProperty('--c',SCOL[k]);b.innerHTML=`<b>${k}</b><span>${SCNT[k]}</span><em>${left>0?`오늘 ${left}번 더 돈을 받아요`:'오늘 받을 돈은 다 받았어요. 연습은 더 할 수 있어요'}${t[1]?`<br>지금까지 ${t[1]}문제 가운데 ${t[0]}개를 한 번에 맞혔어요`:''}</em>`;b.onclick=()=>studyGo(k);return b}));
+ if(s.wrong.length){const b=document.createElement('button');b.className='wr';b.innerHTML=`<b>틀린 문제 다시 풀기</b><span>${s.wrong.length}문제</span><em>맞히면 100원을 받고 목록에서 지워져요</em>`;b.onclick=()=>studyGo('틀린');$('stL').append(b)}}
+function studyGo(k){const s=sdy();SQ={k,i:0,got:0,first:0,pay:k=='틀린'||(s.cnt[k]||0)<PAYN,L:k=='틀린'?s.wrong.slice(0,SETN).map(q=>({...q,re:1})):mkQ(k,SETN)};studyQ()}
+const norm_=t=>t.replace(/[,\s]/g,'').replace(/[^\d.\-]+$/,'');
+function studyQ(){const q=SQ.L[SQ.i];SQ.try=0;SQ.done=0;$('stT').textContent=(SQ.k=='틀린'?'틀린 문제 다시 풀기':SQ.k)+` ${SQ.i+1}/${SQ.L.length}`;$('stW').textContent=SQ.pay?'이번에 번 돈 '+W(SQ.got):'연습';
+ $('stB').innerHTML=`<div class="stQ">${q.q}</div>`+(q.n!=null?`<form id="stF"><input id="stI" inputmode="decimal" autocomplete="off" aria-label="답"><span>${q.u||''}</span><button class="main">확인</button></form>`:`<div id="stO"></div>`)+`<div id="stR" role="status"></div>`;
+ if(q.n!=null){$('stF').onsubmit=e=>{e.preventDefault();const v=norm_($('stI').value);if(!v||isNaN(+v)){$('stR').textContent='숫자로 써 주세요.';return}studyA(Math.abs(+v-q.n)<1e-6)};if(!document.body.classList.contains('touch'))$('stI').focus()}
+ else $('stO').append(...shuf([q.a,...q.w]).map(t=>{const b=document.createElement('button');b.innerHTML=t;b.onclick=()=>{if(SQ.done)return;b.disabled=true;b.className=t==q.a?'ok':'no';studyA(t==q.a)};return b}))}
+function studyA(ok){if(!SQ||SQ.done)return;const q=SQ.L[SQ.i],s=st.study;SQ.try++;const say_1=(h,c)=>{$('stR').className=c;$('stR').innerHTML=h};
+ if(!ok&&SQ.try<2){say_1('<b>아쉬워요.</b> 문제를 다시 읽고 한 번 더 풀어 보세요.','no');if(q.n!=null)$('stI').select();return}
+ SQ.done=1;const k=q.s;if(!q.re){const t=s.tot[k]=s.tot[k]||[0,0];t[1]++;if(ok&&SQ.try==1)t[0]++}
+ const same=o=>o.q==q.q;let p=0;if(ok){if(SQ.try==1)SQ.first++;p=q.re?100:SQ.pay?(SQ.try==1?300:100):0;if(q.re)s.wrong=s.wrong.filter(o=>!same(o))}else if(!s.wrong.some(same)){const{re,...o}=q;s.wrong.push(o);if(s.wrong.length>20)s.wrong.shift()}
+ if(p&&desk_())p=Math.round(p*1.1);SQ.got+=p;st.won+=p;save();$('stW').textContent=SQ.pay?'이번에 번 돈 '+W(SQ.got):'연습';
+ const ans=q.n!=null?q.n.toLocaleString('ko-KR',{maximumFractionDigits:3})+(q.u||''):q.a;say_1(`<b>${ok?'맞았어요!'+(p?` ${W(p)}을 벌었어요.`:''):'정답은 이것이에요: '+ans}</b> ${q.why}`,ok?'ok':'no');
+ if(q.n!=null){$('stI').disabled=true;$('stF').querySelector('button').remove()}else for(const b of $('stO').children){b.disabled=true;if(b.innerHTML==q.a||b.textContent==q.a)b.className='ok'}
+ const b=document.createElement('button');b.className='main';b.textContent=SQ.i<SQ.L.length-1?'다음 문제':'결과 보기';b.onclick=()=>{if(++SQ.i<SQ.L.length)studyQ();else studyEnd()};$('stR').append(b);b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
+function studyEnd(){const s=sdy(),n=SQ.L.length,all=SQ.first==n&&SQ.k!='틀린';let bon=0;if(SQ.k!='틀린'){if(SQ.pay){s.cnt[SQ.k]=(s.cnt[SQ.k]||0)+1;if(all){bon=desk_()?550:500;st.won+=bon;SQ.got+=bon}}}save();
+ $('stT').textContent='다 풀었어요!';$('stW').textContent='가진 돈 '+W(st.won);const k=SQ.k,again=k=='틀린'?s.wrong.length:1;
+ $('stB').innerHTML=`<div class="stE"><strong>${SQ.first}/${n}</strong><span>한 번에 맞힌 문제</span>${SQ.got?`<strong>${W(SQ.got)}</strong><span>번 돈${bon?` (모두 맞혀서 ${W(bon)} 더)`:''}</span>`:'<span>연습이라 돈은 받지 않았어요. 그래도 실력은 쌓였어요.</span>'}</div><p class="stP">${all?'다섯 문제를 모두 한 번에 맞혔어요. 정말 잘했어요!':s.wrong.length?'틀린 문제는 모아 두었어요. 다시 풀면 100원씩 받을 수 있어요.':'차근차근 잘 풀었어요.'}</p><div class="stN"><button id="stA" class="main"></button><button id="stH">과목 고르기</button></div>`;
+ $('stA').textContent=again?'한 번 더 풀기':'그만하기';$('stA').onclick=()=>again?studyGo(k):studyShut();$('stH').onclick=()=>{SQ=null;studyHome()};SQ={...SQ,end:1}}
+$('stX').onclick=()=>{if(SQ&&!SQ.end){SQ=null;studyHome();return}studyShut()};$('stBtn').onclick=openStudy;
+addEventListener('keydown',e=>{if($('study').hidden)return;if(e.code=='Escape'){e.stopPropagation();$('stX').onclick();return}if(e.target.tagName=='INPUT')return;const n=+e.key;if(n>0&&SQ&&!SQ.done&&$('stO')){e.stopPropagation();$('stO').children[n-1]?.click()}},true);
+$('homeB').onclick=()=>openEstate(HM?HM.i:null);$('hC').onclick=()=>{if(!busy)leaveHome()};
 const hA_=()=>{if(busy||!HM)return;if(HM.hold){HM.hold.f[3]=(HM.hold.f[3]+1)%4;return}homeSt(HM.i)?furnShop():openEstate(HM.i)},hB_=()=>{if(busy||!HM)return;if(HM.hold)putAway();else if(HM.near?.item){pick_(HM.near.item);homeUI();save()}};$('hA').onclick=hA_;$('hB').onclick=hB_;
 addEventListener('keydown',e=>{if(!HM||busy||e.repeat||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;if(e.code=='KeyR'&&HM.hold)hA_()});
 homeSigns();
@@ -2508,7 +2658,7 @@ function jobFest(i){const on=new Set(),sum=()=>[1,2,3,4].map(k=>[...on].reduce((
  board2('머드축제 계획 세우기','100만 원 안에서 골라 세 막대를 모두 채우세요. (연습용 가격이에요)',[['축제 열기',()=>{const s=sum(),w='축제 기획자';$('work').hidden=true;ask(w,'축제 날이야. 물놀이가 한창인데 멀리서 천둥이 치기 시작했어. 어떻게 할까?',['물놀이를 멈추고 건물 안으로 안내한다','손님이 실망하니 그대로 계속한다','비가 올 때까지 모른 척한다'],'천둥이 치면 물가는 아주 위험해요.',()=>ask(w,'비가 그치고 축제가 다시 시작됐어. 그런데 한 아이가 가족을 잃어버리고 울고 있어.',['곁에 있어 주며 안내소로 함께 가서 방송한다','혼자 찾아보라고 한다','다른 손님에게 맡기고 간다'],'아이를 혼자 두지 않고, 가족이 찾아올 수 있는 곳으로 가요.',()=>jobDone(i,3-J.miss,`${s[0]}만 원으로 축제를 열었어요. ${[...on].map(j=>FEST[j][0]).slice(0,3).join(', ')} 덕분에 손님들이 웃으며 돌아갔어요.`)))}]],0);show()}
 
 
-window.game={TP,tAt,STN,TLIM,railMenu,rideOn,stnNear,get RIDE(){return RIDE},S0,SDC,XJ,stW,stL,DCP,DCY,DCG,TCAR,ELS,TNL,elEach,onEl,get RAB(){return RAB},jobDone,HOMES,FURN,enterHome,leaveHome,goHome,homeFront,homeL,get HM(){return HM},newDay,openEstate,GAS,gasL,get blink(){return blink},get lamp(){return hlamp},get route0(){return route},get nav(){return nav},get J(){return J},JOBS,DC,PADD,jobOff,held:heldK,note,base,by,TRL,get y(){return y},chunks,get VK(){return VK},fr,wr,TH,get sc(){return[scene,R,T]},get GN(){return GN},findWay:i=>findWay(i),get wet(){return wet},recur(){cur=regB(st.x,st.z);reg()},get cur(){return cur},toW,toB,reg,goNav,get route(){return route},gOW,rdW,bikes,STOPS,PARK,ZL,NR,X_:X,regB,hitW,get speed(){return speed},get pals(){return pals},get net(){return net},get zip(){return zip},get mud(){return mud},SHOPS,st,Q:QUESTS,X,NPC,exA,fish,solids,press,get play(){return play},step,draw,act,quiz,cam:o=>{camYaw=o.yaw??camYaw;camP=o.p??camP;dragT=0},get near(){return near},get bike(){return bike},get ring(){return ringI},RINGS,setYaw:v=>yaw=v,setTrain:v=>trainX=v,get boat(){return boat},get esc(){return esc},get spot(){return spot},SPOTS,ground,hit,get tide(){return[tide,tideOn,tideT,tideGot]},get carry(){return carry},G:()=>along(esc.d),info:()=>R.info.render};
+window.game={BANK,MATH,openStudy,get SQ(){return SQ},TP,tAt,STN,TLIM,railMenu,rideOn,stnNear,get RIDE(){return RIDE},S0,SDC,XJ,stW,stL,DCP,DCY,DCG,TCAR,ELS,TNL,elEach,onEl,get RAB(){return RAB},jobDone,HOMES,FURN,enterHome,leaveHome,goHome,homeFront,homeL,get HM(){return HM},newDay,openEstate,GAS,gasL,get blink(){return blink},get lamp(){return hlamp},get route0(){return route},get nav(){return nav},get J(){return J},JOBS,DC,PADD,jobOff,held:heldK,note,base,by,TRL,get y(){return y},chunks,get VK(){return VK},fr,wr,TH,get sc(){return[scene,R,T]},get GN(){return GN},findWay:i=>findWay(i),get wet(){return wet},recur(){cur=regB(st.x,st.z);reg()},get cur(){return cur},toW,toB,reg,goNav,get route(){return route},gOW,rdW,bikes,STOPS,PARK,ZL,NR,X_:X,regB,hitW,get speed(){return speed},get pals(){return pals},get net(){return net},get zip(){return zip},get mud(){return mud},SHOPS,st,Q:QUESTS,X,NPC,exA,fish,solids,press,get play(){return play},step,draw,act,quiz,cam:o=>{camYaw=o.yaw??camYaw;camP=o.p??camP;dragT=0},get near(){return near},get bike(){return bike},get ring(){return ringI},RINGS,setYaw:v=>yaw=v,setTrain:v=>trainX=v,get boat(){return boat},get esc(){return esc},get spot(){return spot},SPOTS,ground,hit,get tide(){return[tide,tideOn,tideT,tideGot]},get carry(){return carry},G:()=>along(esc.d),info:()=>R.info.render};
 document.fonts?.ready.then(()=>Promise.all(['청소역진죽열차공원'].map(t=>document.fonts.load('40px "Black Han Sans"',t)))).then(()=>repaint.forEach(f=>f())).catch(()=>{});
 /* ---------- 특산품 가게와 가방 ---------- */
 const GOODS=[
