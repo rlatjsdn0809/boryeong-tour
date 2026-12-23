@@ -476,7 +476,7 @@ function gable(w,h,d,c,x,y,z,ry=0){const s=new T.Shape([new T.Vector2(-d/2,0),ne
 const taeguk=(x,y,z,R,ry)=>{const c=Math.cos(ry),s_=Math.sin(ry),D=(r,a,L,col,u,v,k)=>put(new T.CircleGeometry(r,16,a,L),col,x+u*c+k*s_,y+v,z-u*s_+k*c,ry);D(R*1.1,0,6.2832,0xf4f0e6,0,0,0);D(R,.0,Math.PI,0xc9362c,0,0,.02);D(R,Math.PI,Math.PI,0x2a4f9a,0,0,.02);D(R/2,0,6.2832,0xc9362c,-R/2,0,.04);D(R/2,0,6.2832,0x2a4f9a,R/2,0,.04)};
 const flat=(w,d,c,x,z,y)=>box(w,.1,d,c,x,y-.05,z);
 const bake=(b,m)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.pos,3));g.setAttribute('color',new T.Float32BufferAttribute(b.col,3));g.computeVertexNormals();const k=new T.Mesh(g,m);scene.add(k);return k};
-const solids=[];const solid=(x,z,w,d,h=4)=>solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h});
+const solids=[];let noT_=null;const solid=(x,z,w,d,h=4)=>noT_&&w==.8&&d==.8&&noT_(x,z)?0:solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h});
 const repaint=[];
 function sign(text,w,h,x,y,z,ry=0,bg='#fffaf0',fg='#33211a',sub=''){
  const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
@@ -489,16 +489,26 @@ function sign(text,w,h,x,y,z,ry=0,bg='#fffaf0',fg='#33211a',sub=''){
 /* ---------- 땅과 산 ---------- */
 const smooth=(v,a,b)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};
 const rect=(x,z,a,b,c,d)=>Math.max(a-x,x-b,c-z,z-d);
-const SHORE=-336,FORT={x:-280,z:-38,r:29,h:9},WATER=-1;
+const SHORE=-336,FORT={x:-280,z:-38,r:29,h:10},WATER=-1;
 /* 땅 높이: 화면에 그리는 땅과 걷는 높이가 같은 식을 씀 */
 /* 대천해수욕장은 바닷물이 천천히 깊어짐 */
+/* 충청수영성 땅: 위성사진에서 잰 성벽 자리. [x, z, 벽 높이 비율, 바깥 비탈 너비] */
+const FWALL=2.8,JX=-299.2,FCH=[[[-271.4,-9,1,20],[-266.5,-5,.9,20],[-261,0,.3,22]],[[-282.6,-9,1,20],[-289,-11,1,18],[-292.5,-14,1,15],[-294.5,-20,1,12],[-299.7,-24.7,1,10],[-308,-29,1,7.5],[-316.4,-31,1,7.5],[-317,-38,1,10],[-314.5,-49,1,13],[-311.5,-56,1,14],[-306,-61,1,14],[-296,-62.5,.8,16],[-286,-62,.2,22]]],
+ FPOLY=[...FCH[1],[-268,-62,0,25],[-252,-52,0,25],[-246,-34,0,25],[-248,-14,0,25],[-255,-3,0,24],...[...FCH[0]].reverse()];
+/* 성벽 줄까지의 거리(안쪽이 음수), 그 자리의 벽 비율 k와 비탈 너비 b */
+function fortD(x,z){let m=1e9,k=0,b=25,ins=false;const N=FPOLY.length;for(let i=0,j=N-1;i<N;j=i++){const A=FPOLY[j],B=FPOLY[i],dx=B[0]-A[0],dz=B[1]-A[1],t=Math.max(0,Math.min(1,((x-A[0])*dx+(z-A[1])*dz)/(dx*dx+dz*dz))),d=Math.hypot(A[0]+dx*t-x,A[1]+dz*t-z);if(d<m){m=d;k=A[2]+(B[2]-A[2])*t;b=A[3]+(B[3]-A[3])*t}if((A[1]>z)!=(B[1]>z)&&x<dx*(z-A[1])/dz+A[0])ins=!ins}return{d:ins?-m:m,k,b}}
+const fortHin=(x,z)=>FORT.h+1.5*(1-smooth(Math.hypot(x+277,z+39),5,15));
+/* inset: 화면에 그리는 땅은 성벽 두께 안쪽에서 솟게 함 */
+function fortY(x,z,inset=0){if(x<-345||x>-215||z<-92||z>26)return 0;const f=fortD(x,z),hi=fortHin(x,z),gate=Math.abs(x+277)<(inset?2.7:2.15)&&z<-8.2&&z>-16.6;
+ if(gate)return Math.min(hi,FORT.h-FWALL+(FWALL+.3)*Math.max(0,Math.min(1,(-9.8-z)/6)));
+ if(f.d<=-inset*Math.min(1,f.k*3))return hi;return(FORT.h-FWALL*f.k)*(1-smooth(Math.max(0,f.d),0,f.b))}
 function ground(x,z){const g=ground0(x,z);return z>258&&x<-52&&x>-200&&g<-.8?Math.max(g,-.8-(z-258)*.045):g}
 function ground0(x,z){if(x>2500)return gOW(x-5000,z-5000);if(x>640)return 0;const dB=rect(x,z,-500,-240,-120,180),d=Math.min(rect(x,z,-130,130,-130,130),rect(x,z,-250,-80,39,71),dB,rect(x,z,42,78,-215,-120),rect(x,z,-20,110,-330,-205),rect(x,z,110,264,39,71),rect(x,z,240,272,-66,206),rect(x,z,262,424,-128,32),rect(x,z,262,624,98,330),rect(x,z,18,50,110,190),rect(x,z,-160,-48,-208,-128),rect(x,z,-200,-114,58,134),rect(x,z,-114,-86,-142,-118),rect(x,z,-46,112,178,322),rect(x,z,-206,-40,178,330));
  let h=0;if(d>0){const n=.5+.28*Math.sin(x*.021+1.3)*Math.cos(z*.017)+.22*Math.sin(x*.05+z*.037),v=x>-150&&x<150?smooth(Math.abs(z+20),14,95):1;
   h=smooth(d,0,200)*v*(18+n*52)*(z<-100&&x>-150?1+.9*smooth(x,-70,10):1);if(x<-140)h+=30*Math.exp(-((x+205)**2+(z+20)**2)/1152)*smooth(d,0,25);if(x>140)h+=30*Math.exp(-((x-207)**2+(z+20)**2)/900)*smooth(d,0,22)}
  if(z<-245)h+=(6*smooth(-z,252,284)+26*smooth(-z,304,352))*(1-smooth(Math.abs(x-45),66,115));
  if(z<-205&&x<-10&&x>-190){const D=Math.hypot(x+100,z+300),w=1-smooth(D,50,84);h=h*(1-w)+42*(1-smooth(D,6,88))*w}
- h+=FORT.h*(1-smooth(Math.hypot(x-FORT.x,z-FORT.z),FORT.r,56));
+ h+=fortY(x,z);
  if(z>205&&x<-45){const A=1-smooth(x,-76,-52);h=h*(1-A*smooth(z,212,233))-A*(z<264?Math.max(0,z-233)/31:1+3.6*smooth(z,264,290))}
  if(x>205){const W=smooth(x,215,262)*smooth(z,236,262);h=h*(1-W)-4.6*W;if(z>240&&z<330)h=Math.max(h,-4.6+3.45*(1-smooth(Math.abs(x-380-3*Math.sin(z*.09)),3.5,9))*(1-smooth(z,300,312)),-4.6+7.4*(1-smooth(Math.hypot(x-380,z-302),6,19)));if(x>470&&x<606&&z>226){h=Math.max(h,-4.6+2.7*(1-smooth(rect(x,z,490,570,226,281),0,14)),-4.6+9*(1-smooth(Math.hypot(x-588,z-296),5,16)))}if(z>92&&z<262)h-=2.3*(1-smooth(Math.abs(x-308),5,9))*smooth(z,94,104)*(1-smooth(z,240,258))}
  return h-7*smooth(SHORE-x,0,5)*(1-smooth(dB,20,75))}
@@ -513,9 +523,9 @@ function land(w,d,nx,nz,cx,cz,drop){const g=new T.PlaneGeometry(w,d,nx,nz);g.rot
 const REG=[[[-120,130,-130,150]],[[-520,-210,-130,190]],[[-20,110,-340,-130]],[[240,430,-130,-40],[240,310,-40,40]],[[240,330,100,220]],[[-50,110,160,210],[-50,60,210,330]],[[440,620,90,220]],[[-180,-20,-210,-130]],[[704,864,45,145]],[[-200,-50,170,330]],[[330,440,180,330],[440,620,220,330]],[[310,430,-40,40]],[[60,110,210,330]],[[-180,-20,-340,-210]]];
 const OFF=[[5.03, -11.35], [419.1, 1078.32], [-136.14, -211.93], [2044.29, -874.7], [1857.05, -50.04], [832.85, 116.74], [4211.54, -73.69], [-50.0, -765.0], [-907.66, -380.79], [2855.53, 1173.7], [4220.72, 611.67], [2302.32, -1110.16], [844.16, 168.36], [-163.07, -943.52]];const TH=[-20, 22, 30, 43, 49, 225, 30, 0, -20, 35, -27, 0, 180, 0].map(d=>d*Math.PI/180),BY=[4.7, 0, 22.0, 49.4, 2.9, 17.1, 2.9, 56.1, 4.7, 0, 0, 44.3, 17.1, 207];
 const fr=(k,x,z)=>{if(k<0)return[x+5000,z+5000];const a=x-OFF[k][0],b=z-OFF[k][1],c=Math.cos(TH[k]),s=Math.sin(TH[k]);return[a*c-b*s,a*s+b*c]},wr=(k,x,z)=>{if(k<0)return[x-5000,z-5000];const c=Math.cos(TH[k]),s=Math.sin(TH[k]);return[x*c+z*s+OFF[k][0],-x*s+z*c+OFF[k][1]]};
-for(const q of REG)if(q)for(const[a,b,c,d]of q)land(b-a,d-c,(b-a)/10,(d-c)/10,(a+b)/2,(c+d)/2,(x,z)=>rect(x,z,270,610,104,324)<0||rect(x,z,-335,-255,-112,172)<0||rect(x,z,-10,100,-322,-216)<0||rect(x,z,-132,-68,-317,-215)<0||rect(x,z,-212,-58,188,322)<0?3:.12);
+for(const q of REG)if(q)for(const[a,b,c,d]of q)land(b-a,d-c,(b-a)/10,(d-c)/10,(a+b)/2,(c+d)/2,(x,z)=>rect(x,z,-336,-249,-78,24)<0?15:rect(x,z,270,610,104,324)<0||rect(x,z,-335,-255,-112,172)<0||rect(x,z,-10,100,-322,-216)<0||rect(x,z,-132,-68,-317,-215)<0||rect(x,z,-212,-58,188,322)<0?3:.12);
 seed=703959130;land(130,130,43,43,45,-270,()=>0);land(84,124,28,42,-100,-265,()=>0);land(186,240,62,80,351,215,()=>0);land(177,240,59,80,532.5,215,()=>0);
-land(105,312,35,104,-291.5,30,()=>0);land(170,150,85,75,-135,255,()=>0);
+land(105,312,35,104,-291.5,30,(x,z)=>rect(x,z,-334,-243,-69,19)<0?6:0);land(96,94,96,94,-288.5,-25,(x,z)=>fortY(x,z)-fortY(x,z,1.35));land(170,150,85,75,-135,255,()=>0);
 
 /* ---------- 길, 논, 철길 ---------- */
 const ROADS=[[0,20,168,8],[0,90,168,8],[-80,55,8,70],[80,55,8,70],[60,-22,6,80],[0,55,3.4,64]];// x,z,w,d
@@ -599,7 +609,8 @@ shopfront(11,32,8,6,3.4,'역전 다방',0xc4552d,0xf7f0e2,0x2f6f8f);shopfront(38
  for(let i=0;i<P.length-1;i++)for(const q of[-.8,.8])for(let k=0;k<6;k++){const L=P[i+1]-P[i],a=k/6,b=(k+1)/6,Y=t=>7.95-1.1*4*t*(1-t),d=Math.hypot(L/6,Y(b)-Y(a));box(d,.035,.035,0x2a2a2a,P[i]+L*(a+b)/2,(Y(a)+Y(b))/2,24.9+q*.1,0,batch,0,Math.atan2(Y(b)-Y(a),L/6))}}
 box(5,.4,5,0x8a5a36,-9,.45,53);for(const a of[-2,2])for(const b of[-2,2])cyl(.14,.14,3,6,0x8f3a26,-9+a,2,53+b);put(new T.ConeGeometry(4.6,1.8,4),0x44505a,-9,4.4,53,Math.PI/4);solid(-9,53,4.8,4.8,1);
 const free=(x,z,m)=>!ROADS.some(r=>Math.abs(x-r[0])<r[2]/2+m&&Math.abs(z-r[1])<r[3]/2+m)&&!FIELDS.some(r=>Math.abs(x-r[0])<r[2]/2+m&&Math.abs(z-r[1])<r[3]/2+m)&&!HOUSES.some(h=>Math.hypot(x-h[0],z-h[1])<8+m)&&Math.abs(z+20)>6&&!(Math.abs(x)<34&&z<18&&z>-26)&&!(z<-8&&z>-26)&&!(z>24&&z<44&&Math.abs(x)<76)&&!(x>-66&&x<-34&&z>-9&&z<17)&&!(Math.abs(x)>76&&Math.abs(z-55)<8)&&!(Math.abs(x-60)<8&&z<0);
-const NOTR=[[289.5,297,100,186],[15,58,-300,-246]],noTr=(x,z)=>NOTR.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]);
+const NOTR=[[289.5,297,100,186],[15,58,-300,-246]],noTr=(x,z)=>x<-240&&x>-335&&z>-72&&z<24&&fortD(x,z).d<fortD(x,z).b*.9||NOTR.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]);
+noT_=noTr;
 const tree=(x,z,s)=>{if(noTr(x,z))baseY-=400;cyl(.18*s,.3*s,2*s,6,0x6b4a30,x,s,z);if(rnd()<.45)for(let i=0;i<3;i++)put(new T.ConeGeometry((1.9-i*.45)*s,2.1*s,7),[0x3f6b3c,0x4a7a43,0x588a4b][i],x,(2.4+i*1.15)*s,z,rnd()*3);
  else for(let i=0;i<3;i++)put(new T.IcosahedronGeometry((1.5-i*.2)*s,0),[0xd9772b,0xe59a32,0xc4552d,0x8a9a3f][(rnd()*4)|0],x+(rnd()-.5)*1.6*s,(2.8+i*.8)*s,z+(rnd()-.5)*1.6*s,rnd()*3)};
 const ginkgo=(x,z,s)=>{cyl(.2*s,.34*s,2.6*s,6,0x6b5a48,x,1.3*s,z);for(let i=0;i<5;i++)put(new T.IcosahedronGeometry((1.7-i*.24)*s,0),[0xf2c230,0xe8b020,0xf6d24a][i%3],x+Math.sin(i*2.3)*.7*s,(2.7+i*.85)*s,z+Math.cos(i*2.3)*.7*s,i)};
@@ -613,7 +624,7 @@ batch.pos=[];batch.col=[];glow.pos=[];glow.col=[];
 /* 땅을 따라가는 길 */
 function ribbon(x0,z0,x1,z1,w,c,up=.14){const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/2),g=new T.PlaneGeometry(w,L,4,n);g.rotateX(-Math.PI/2);g.rotateY(Math.atan2(x1-x0,z1-z0));g.translate((x0+x1)/2,0,(z0+z1)/2);
  const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,ground(p.getX(i),p.getZ(i))+up);put(g,c,0,0,0)}
-ribbon(-115,55,-322,55,8,road);ribbon(-121,20,-83,20,8,road);ribbon(83,20,131,20,8,road);for(let x=90;x<130;x+=8)flat(3.4,.22,0xffe9b8,x,20,.17);ribbon(-305.6,14,-305.6,103,3.6,0xb9b3a4,.12);ribbon(-292,74.5,-304,74.5,3,0xb9b3a4,.12);ribbon(-292,33.5,-304,33.5,3,0xb9b3a4,.12);ribbon(-326,102,-326,-30,7,road);ribbon(-327,4,-277,4,5,0xcdb283,.24);ribbon(-277,6.4,-277,-36,4,0xcdb283,.18);ribbon(-277,-36,-290,-46,3,0xcdb283);
+ribbon(-115,55,-322,55,8,road);ribbon(-121,20,-83,20,8,road);ribbon(83,20,131,20,8,road);for(let x=90;x<130;x+=8)flat(3.4,.22,0xffe9b8,x,20,.17);ribbon(-305.6,14,-305.6,103,3.6,0xb9b3a4,.12);ribbon(-292,74.5,-304,74.5,3,0xb9b3a4,.12);ribbon(-292,33.5,-304,33.5,3,0xb9b3a4,.12);ribbon(-326,102,-326,-30,7,road);ribbon(-327,4,-277,4,5,0xcdb283,.24);ribbon(-277,6.4,-277,-36,4,0xcdb283,.18);ribbon(-277,-36,-295,-45,3,0xcdb283);
 for(let x=-88;x>-120;x-=8)flat(3.4,.22,0xffe9b8,x,20,.17);for(let x=-119;x>-318;x-=8)flat(3.4,.22,0xffe9b8,x,55,.17);
 /* 철길 터널 */
 box(3,9,13,0x8f8674,-168,4.5,-20);box(.4,6,6,0x1c1a18,-166.4,3.2,-20);box(3,9,13,0x8f8674,171,4.5,-20);box(.4,6,6,0x1c1a18,169.4,3.2,-20);
@@ -646,19 +657,25 @@ for(let i=0;i<42;i++){const a=i/42*Math.PI*2;if(!(Math.abs(a-1.467)<.17||a<.6||a
 {let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=a=>a[(R()*a.length)|0];
  const RK=[0x8c877d,0x9a948a,0x7d786f,0xa7a094,0x6f6b63,0x968a76],AS=[0xbfa880,0xb29a72,0xc9b38c,0xa89068];
  const stoneAt=(x,y,z,w,h,d,c,ry)=>box(w,h,d,c,x,y,z,ry,batch,(R()-.5)*.08,(R()-.5)*.08);
- /* 막돌 성벽: 크기가 제각각인 돌을 엇갈려 쌓고 위에 넓적한 돌을 덮음 */
- const wall=(x0,z0,x1,z1,H)=>{const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(ux,uz);for(let row=0,yy=-.35;yy<H;row++){const hh=.36+R()*.12;for(let s=row%2*.3;s<L;){const w=.5+R()*.55,x=x0+ux*(s+w/2),z=z0+uz*(s+w/2),g=ground(x,z),inn=(H-yy)*.04;stoneAt(x-uz*inn,g+yy+hh/2,z+ux*inn,.95+R()*.25,hh-.03,w-.05,pick(RK),ry);s+=w}yy+=hh}
-  for(let s=0;s<L;s+=.9){const x=x0+ux*(s+.45),z=z0+uz*(s+.45);stoneAt(x,ground(x,z)+H+.08,z,1.35,.16,.86,0x8f897e,ry)}};
- /* 위성사진의 성벽 줄기: 문에서 바다 쪽으로 올라가 영보정 밖을 돌고, 반대쪽은 진휼청 아래를 지나 끝남 */
- const WL=[[[-283.6,-9],[-291,-14],[-298,-23],[-303,-34],[-304.5,-46],[-301,-58],[-292,-65],[-281,-65.5],[-273,-62]],[[-270.4,-9],[-262,-9.5],[-253,-13],[-246,-20]]];
- for(const P of WL)for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];wall(...a,...b,2.5+R()*.25);const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let q=.5;q<L;q+=1.1){const x=a[0]+(b[0]-a[0])*q/L,z=a[1]+(b[1]-a[1])*q/L;solid(x,z,1.3,1.3,ground(x,z)+2.4)}}
+ /* 막돌 성벽: 바깥은 돌로 쌓은 벽, 안쪽은 흙을 벽 윗면까지 채운 구조. 윗면은 돌을 깐 산책길 */
+ const wallTop=(x0,z0,x1,z1,k0,k1)=>{const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(ux,uz);let nx=-uz,nz_=ux;if(fortD((x0+x1)/2+nx,(z0+z1)/2+nz_).d>0){nx=-nx;nz_=-nz_}
+  for(let row=0;row<14;row++){const dn=-.45+row*.4;for(let s=row%2*.32;s<L;){const w=.5+R()*.6,t=Math.min(1,(s+w/2)/L),k=k0+(k1-k0)*t,x=x0+ux*(s+w/2),z=z0+uz*(s+w/2),top=fortHin(x,z);if(dn<=FWALL*k+.55){const lean=.45-dn*.05;stoneAt(x+nx*lean,top-dn,z+nz_*lean,.85+R()*.22,.385,w-.04,pick(RK),ry)}s+=w}}
+  for(let s=-.3;s<L+.3;s+=1){const x=x0+ux*(s+.5),z=z0+uz*(s+.5);stoneAt(x+nx*.45,fortHin(x,z)+.68,z+nz_*.45,1.05,.14,.97,0x8f897e,ry);if((k0+(k1-k0)*Math.max(0,Math.min(1,s/L)))>.2)box(2.9,.2,1.06,[0xc6bca8,0xbdb29d,0xcdc4b1][(R()*3)|0],x+nx*2.35,fortHin(x+nx*2.35,z+nz_*2.35)+.05+R()*.035,z+nz_*2.35,ry)}};
+ FCH.forEach(P=>{for(let i=0;i<P.length-1;i++)wallTop(P[i][0],P[i][1],P[i+1][0],P[i+1][1],P[i][2],P[i+1][2])});
+ /* 성벽 아래 비탈의 덤불 */
+ for(let i=0,n=0;i<1500&&n<130;i++){const x=-334+R()*90,z=-80+R()*90,f=fortD(x,z);if(f.d<1.6||f.d>f.b*.85||f.k<.4||Math.abs(x+277)<5&&z>-10||z>.8&&z<7.4||x<-321&&z>-34)continue;const g=ground(x,z);put(new T.IcosahedronGeometry(.45+R()*.75,0).scale(1,.7,1),pick([0x6f7a3e,0x7f7440,0x5f7a3a,0x8a7a48]),x,g+.15,z,R()*3);n++}
+ /* 해변 기암절벽: 성 북쪽 바닷가 바위 */
+ for(let i=0;i<70;i++){const z=-80+R()*46,x=-335+R()*(z<-60?26:13),f=fortD(x,z);if(f.d<7||z>-36&&x>-331)continue;put(new T.IcosahedronGeometry(.8+R()*1.7,0).scale(1,.75+R()*.6,1),pick([0x6f675a,0x7f7667,0x5e574d,0x8c8270]),x,ground(x,z)+R()*.5,z,R()*3)}
  /* 망화문: 다듬은 화강석을 무지개 모양으로 튼 서문, 양옆에 네모 돌을 층층이 */
  {const X0=-277,Z=-9,y=ground(X0,Z)-.1,r=1.75,sp=1.9;
   for(let i=0;i<11;i++){const a=(i+.5)/11*Math.PI;box(.66,.82,2.2,AS[i%4],X0+Math.cos(a)*(r+.39),y+sp+Math.sin(a)*(r+.39),Z,0,batch,0,a-Math.PI/2)}
   for(const k of[-1,1])for(let j=0;j<4;j++)box(.9,.46,2.2,AS[(j+1)%4],X0+k*(r+.45),y+.23+j*.48,Z);
   const top=(x,yy)=>Math.hypot(x,yy-sp)<r+.8&&yy>=sp-.1||Math.abs(x)<r+.9&&yy<sp;
-  for(let j=0;j<10;j++){const yy=.26+j*.5,lim=Math.min(6.4,3.6+(9-j)*.42);for(let x=-lim+(j%2)*.45;x<lim;x+=.98){if(top(x,yy)||top(x-.4,yy)||top(x+.4,yy)||yy>4.7-Math.max(0,Math.abs(x)-2.4)*.62)continue;const rough=Math.abs(x)>4.4;stoneAt(X0+x+(rough?(R()-.5)*.3:0),y+yy,Z,rough?.7+R()*.3:.95,.47,rough?1.7+R()*.3:2,rough?pick(RK):AS[(R()*4)|0],0)}}
+  for(let j=0;j<10;j++){const yy=.26+j*.5,lim=Math.min(6,3.6+(9-j)*.42);for(let x=-lim+(j%2)*.45;x<lim;x+=.98){if(top(x,yy)||top(x-.4,yy)||top(x+.4,yy)||yy>4.7-Math.max(0,Math.abs(x)-2.4)*.62)continue;const rough=Math.abs(x)>4.4;stoneAt(X0+x+(rough?(R()-.5)*.3:0),y+yy,Z,rough?.7+R()*.3:.95,.47,rough?1.7+R()*.3:2,rough?pick(RK):AS[(R()*4)|0],0)}}
   for(const k of[-4,4]){solid(X0+k*1.02,Z,3.9,2.3,4)}
+  /* 문 안팎의 돌계단과 안쪽 통로 옆벽 */
+  for(let z=-7.6;z<6;z+=.8)box(3.5,.34,.84,pick([0xb3a88f,0xa79c84,0xbdb29a]),X0,ground(X0,z)+.03,z);for(let z=-10.6;z>-16.2;z-=.72)box(3.6,.34,.76,pick([0xb3a88f,0xa79c84,0xbdb29a]),X0,ground(X0,z)+.03,z);
+  for(const k of[-1,1])for(let z=-10.6;z>-16.4;z-=.95){const x=X0+k*2.65,t=fortHin(x,z);for(let q=t+.1;q>FORT.h-FWALL-.2;q-=.42)stoneAt(x,q,z,1.05,.4,.92,pick(RK),0);solid(x,z,1.05,.95,t+1)}
   /* 울타리 줄과 안내판 */
   for(const x of[-283.4,-281.6,-279.8,-274.2,-272.4]){const g=ground(x,-5.8);cyl(.09,.11,1,6,0xb9ad97,x,g+.5,-5.8)}
   for(const[a,b]of[[-283.4,-281.6],[-281.6,-279.8],[-274.2,-272.4]])box(b-a,.05,.05,0xd9cfb6,(a+b)/2,ground((a+b)/2,-5.8)+.82,-5.8);
@@ -676,25 +693,26 @@ for(let i=0;i<42;i++){const a=i/42*Math.PI*2;if(!(Math.abs(a-1.467)<.17||a<.6||a
  const house=(x,z,w,d,name,bays,y=FORT.h)=>{block(x,y-.2,z,w+1.4,d+1.4,2);const b=y+.54,H=2.3;box(w-.3,H,d-.5,0xf3efe3,x,b+H/2,z);for(let i=0;i<=bays;i++){const px=x-w/2+i*w/bays;for(const f of[-1,1]){cyl(.14,.15,H,8,0x6a4a30,px,b+H/2,z+f*(d/2-.1));box(.4,.2,.4,0x9a948a,px,b+.05,z+f*(d/2-.1))}}
   for(let i=0;i<bays;i++){const px=x-w/2+(i+.5)*w/bays,dw=w/bays*.62,open=i>0&&i<bays-1&&i%2==1;for(const f of[-1,1]){box(dw,open?1.75:1.15,.08,open?0x2e2219:0x8a6a45,px,b+(open?.9:1.25),z+f*(d/2-.22));if(!open){for(let q=-.3;q<=.3;q+=.2)box(.05,1.1,.04,0x4a3522,px+q*dw,b+1.25,z+f*(d/2-.17));for(const q of[-.35,0,.35])box(dw,.05,.04,0x4a3522,px,b+1.25+q,z+f*(d/2-.165))}}}
   box(w+.1,.2,d-.2,0x6a4a30,x,b+H,z);box(w+.1,.14,.3,0x8a5a36,x,b+.22,z+d/2-.05);box(w+.5,.22,d+.3,0x2f6f5a,x,b+H+.2,z);roof(x,b+H+.3,z,w+2.2,d+2.4,1.7);sign(name,1.9,.6,x,b+2.02,z+d/2+.06,0,'#2b2320','#f4efe0');solid(x,z,w+1,d+1,y+4)};
- house(-262.5,-19,8.6,4,'진휼청',5);house(-244,-96,10,4.2,'장교청',5,.1);
+ house(-284.6,-20.8,8.2,3.8,'진휼청',5);house(-244,-96,10,4.2,'장교청',5,.1);for(const[x0,z0,x1,z1]of[[-252,-85,-252,-101],[-252,-101,-236,-101],[-236,-101,-236,-85],[-252,-85,-248.6,-85],[-239.4,-85,-236,-85]]){const L=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(x1-x0,z1-z0);for(let s=0;s<L-.1;s+=.8)for(let q=0;q<4;q++)stoneAt(x0+(x1-x0)*(s+.4)/L,.35+q*.38,z0+(z1-z0)*(s+.4)/L,.6,.36,.76,pick(RK),ry);box(1.1,.22,L+.2,0x3a4248,(x0+x1)/2,1.82,(z0+z1)/2,ry);box(.4,.2,L+.2,0x2b3136,(x0+x1)/2,2,(z0+z1)/2,ry);solid((x0+x1)/2,(z0+z1)/2,Math.max(.7,Math.abs(x1-x0)),Math.max(.7,Math.abs(z1-z0)),2)}
  /* 내삼문: 세 칸 문, 가운데는 지나갈 수 있음 */
  {const x=-244,z=-85,y=.1;flat(15,17,0xc9bda6,x,z-6,y+.12);for(const u of[-4.2,-1.55,1.55,4.2]){cyl(.17,.19,2.6,8,0x8c3526,x+u,y+1.3,z);box(.5,.3,.5,0x9a948a,x+u,y+.12,z)}for(const k of[-1,1]){box(2.4,2.1,.16,0x8c3526,x+k*2.88,y+1.1,z);for(let q=-.9;q<=.9;q+=.45)box(.06,2,.04,0x5a2018,x+k*2.88+q,y+1.1,z+.1);box(.1,2.3,1.4,0x8c3526,x+k*1.55,y+1.2,z-.7);solid(x+k*2.9,z,2.7,.5,y+3)}box(9,.3,1,0x2f6f5a,x,y+2.72,z);roof(x,y+2.85,z,10.4,3,1.2);sign('내삼문',1.6,.5,x,y+2.5,z+.55,0,'#2b2320','#f4efe0')}
  /* 영보정: 높은 돌 기단 위의 큰 누각 (붉은 기둥, 난간, 팔작지붕) */
- {const x=-291,z=-52.5,y=FORT.h;flat(15,11,0xcfc2a5,x,z,y+.14);block(x,y-1.1,z,12.6,8.6,4);box(11,.16,7,0x8a5a36,x,y+.66,z);for(let u=-5.2;u<5.4;u+=.65)box(.03,.02,7,0x6a4327,x+u,y+.75,z);
+ {const x=JX,z=-52.5,y=FORT.h+.82;flat(16,10,0xcfc2a5,x+1,-43.6,FORT.h+.16);block(x,FORT.h-.02,z,12.6,8.6,4);box(11,.16,7,0x8a5a36,x,y+.66,z);for(let u=-5.2;u<5.4;u+=.65)box(.03,.02,7,0x6a4327,x+u,y+.75,z);
   for(const a of[-5,-3,-1,1,3,5])for(const b of[-3.1,-1.03,1.03,3.1]){if(Math.abs(a)<5&&Math.abs(b)<2)continue;cyl(.17,.19,2.9,9,0x93301f,x+a,y+2.15,z+b);box(.42,.16,.42,0x9a948a,x+a,y+.78,z+b)}
   const rail=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(x1-x0,z1-z0),mx=(x0+x1)/2,mz=(z0+z1)/2;box(.14,.1,L,0x93301f,mx,y+1.45,mz,ry);box(.1,.06,L,0x2f6f5a,mx,y+1.05,mz,ry);for(let s=0;s<=L+.01;s+=.5){const t=s/L;box(.09,.66,.09,0x93301f,x0+(x1-x0)*t,y+1.1,z0+(z1-z0)*t)}};
   rail(x-5.4,z-3.4,x+5.4,z-3.4);rail(x-5.4,z-3.4,x-5.4,z+3.4);rail(x+5.4,z-3.4,x+5.4,z+3.4);rail(x-5.4,z+3.4,x-1.5,z+3.4);rail(x+1.5,z+3.4,x+5.4,z+3.4);
-  for(let k=0;k<3;k++)box(2.6,.24,.55,pick(AS),x,y+.62-k*.26,z+4.3+k*.55);
+  for(let k=0;k<5;k++)box(3,.32,.62,pick(AS),x,FORT.h+1.32-k*.3,z+4.45+k*.6);
+  for(const[X,Z,W,D]of[[x-3.9,z+4.1,4.7,.3],[x+3.9,z+4.1,4.7,.3],[x,z-4.1,12.6,.3],[x-6.1,z,.3,8.4],[x+6.1,z,.3,8.4]])solid(X,Z,W,D,0);
   for(const b of[-3.1,3.1])box(10.4,.34,.3,0x2f6f5a,x,y+3.7,z+b);for(const a of[-5,5])box(.3,.34,6.4,0x2f6f5a,x+a,y+3.7,z);for(let a=-5;a<=5;a+=1)for(const b of[-3.3,3.3])box(.34,.22,.4,a%2?0x3f8a6a:0xd9772b,x+a,y+4,z+b);
   box(10.8,.24,6.8,0x8c3526,x,y+4.16,z);roof(x,y+4.3,z,14,10,2.7);sign('영보정',2.8,.9,x,y+3.4,z+3.34,0,'#1f1a17','#f4efe0')}
  /* 오래된 느티나무와 소나무, 박석 길 */
  const old=(x,z,s)=>{const g=ground(x,z),br=(px,py,pz,len,th,ax,az,n)=>{const dx=Math.sin(az)*len,dy=Math.cos(ax)*Math.cos(az)*len,dz=Math.sin(ax)*len,l=Math.hypot(dx,dy,dz),m=new T.CylinderGeometry(th*.6,th,l,6),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(dx,dy,dz).normalize());m.applyQuaternion(q);put(m,0x5a4636,px+dx/2,py+dy/2,pz+dz/2);const ex=px+dx,ey=py+dy,ez=pz+dz;if(n>0)for(let i=0;i<3;i++)br(ex,ey,ez,len*.74,th*.55,ax+(R()-.5)*1.8,az+(R()-.5)*1.8,n-1);else put(new T.IcosahedronGeometry((.45+R()*.4)*s,0),pick([0xc56a2c,0xd9882f,0xa8552c,0xb5943a]),ex,ey,ez,R()*3)};br(x,g-.2,z,2.4*s,.5*s,(R()-.5)*.4,(R()-.5)*.4,2);solid(x,z,1,1,0)};
- old(-283.5,-13.5,1.15);old(-265,-13.5,1);old(-297,-32,1.05);old(-262,-52,1.1);old(-257,-36,.9);
+ for(const[a,b,c]of[[-309.5,-37,1],[-305,-43,.9],[-300,-31.5,1.05],[-294.5,-33,.85],[-289,-28,1],[-270,-20,1],[-262.5,-14,1.05],[-268,-52,.95],[-253,-36,1.1],[-256,-22,.95]])old(a,b,c);
  const pine=(x,z,s)=>{const g=ground(x,z);cyl(.14*s,.24*s,4.6*s,7,0x6b4a30,x,g+2.3*s,z,0,0,.12);for(let i=0;i<5;i++)put(new T.SphereGeometry((1.35-i*.17)*s,7,4).scale(1,.38,1),i%2?0x35603a:0x41703f,x+(R()-.5)*1.2*s-i*.12*s,g+(3.2+i*.55)*s,z+(R()-.5)*1.2*s);solid(x,z,.7,.7,0)};
- pine(-282,-60.5,1.1);pine(-282.6,-56.5,.95);
- for(const[x0,z0,x1,z1]of[[-276.2,-18,-266.5,-18],[-279,-38,-287,-46]]){const L=Math.hypot(x1-x0,z1-z0);for(let s=0;s<L;s+=.85){const t=s/L,x=x0+(x1-x0)*t+(R()-.5)*.5,z=z0+(z1-z0)*t+(R()-.5)*.5;box(.7+R()*.5,.06,.7,pick([0xbdb199,0xada28c,0xc6baa0]),x,ground(x,z)+.04,z,R()*3)}}
+ for(const[x,z]of[[-308.5,-57.2],[-306.6,-59]]){const g=ground(x,z);cyl(.13,.24,6.4,7,0x7a5238,x,g+3.2,z,0,0,.05);for(let i=0;i<4;i++)put(new T.SphereGeometry(1.25-i*.18,7,4).scale(1,.36,1),i%2?0x35603a:0x41703f,x+(R()-.5)*1.1,g+5.2+i*.5,z+(R()-.5)*1.1);solid(x,z,.6,.6,0)}
+ for(const[x0,z0,x1,z1]of[[-278.5,-24.4,-284,-24.4]]){const L=Math.hypot(x1-x0,z1-z0);for(let s=0;s<L;s+=.85){const t=s/L,x=x0+(x1-x0)*t+(R()-.5)*.5,z=z0+(z1-z0)*t+(R()-.5)*.5;box(.7+R()*.5,.06,.7,pick([0xbdb199,0xada28c,0xc6baa0]),x,ground(x,z)+.04,z,R()*3)}}
 }
-const JEONG={x0:-296.5,x1:-285.5,z0:-56,z1:-49,h:.7};
+const JEONG={x0:JX-5.5,x1:JX+5.5,z0:-56,z1:-49,h:1.55};
 /* 소나무 섬과 갯바위, 나무 */
 box(1.8,.3,30,plank,-346.5,-.75,-11.5);
 for(let i=0;i<46;i++){const z=i<30?-28-rnd()*86:112+rnd()*60;put(new T.IcosahedronGeometry(.7+rnd()*1.4,0),[0x8f8878,0x7c766a,0xa59c8b][i%3],SHORE-1+rnd()*2.6,-.5+rnd()*.4,z,rnd()*3)}
@@ -1330,7 +1348,7 @@ function finish(Z){const k=qz(Z[0]),all=st.step.every(v=>v==2);
 function board(i){const b=BOARDS[i];st.read[i]=1;save();tickets();say(b.h,b.t,[['다 읽었어요',()=>{close();if(st.step[6]==1&&count(st.read)==4)quiz(6)},1]])}
 function resetEsc(){esc={on:0,d:0,sacks:3,foe:RAID.map(()=>({s:0,x:0,z:0}))}}resetEsc();
 const inJeong=()=>rect(st.x,st.z,JEONG.x0,JEONG.x1,JEONG.z0,JEONG.z1)<0;
-const EYE=[-298,18.5,-52.5],facing=(x,z,a=st.x,b=st.z)=>Math.abs(wrap(Math.atan2(x-a,z-b)-camYaw-Math.PI));
+const EYE=[-307,18.5,-52.5],facing=(x,z,a=st.x,b=st.z)=>Math.abs(wrap(Math.atan2(x-a,z-b)-camYaw-Math.PI));
 function photo(){if(facing(-277,-9)>.6||Math.hypot(st.x+277,st.z+9)<4){toast('조금 떨어져서 돌문이 화면 가운데 오게 돌려 보세요.');return}
  R.render(scene,cam);const u=R.domElement.toDataURL('image/jpeg',.8);say('찰칵!','',[['사진 건네주기',()=>quiz(5),1]]);const im=new Image();im.src=u;im.alt='방금 찍은 망화문 사진';$('say').append(im,'돌문이 잘 나왔어요.')}
 function talkTo(n){const f=n.folk;n.m.rotation.y=Math.atan2(st.x-n.x,st.z-n.z);
@@ -1357,7 +1375,7 @@ addEventListener('keydown',e=>{if(!playing||e.target.tagName=='INPUT')return;if(
  if(/^(Arrow|Space)/.test(e.code))e.preventDefault();if(e.repeat)return;keys.add(e.code);if(e.code=='KeyE'){e.preventDefault();act()}if(e.code=='Space')jump();if(e.code=='KeyT')skip()});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 const pier=(x,z,m=0)=>PIERS.some(p=>x>p[0]-p[2]/2+m&&x<SHORE+3&&Math.abs(z-p[1])<p[3]/2-m);
-const beach9=(x,z)=>x<-45&&x>-200&&z>205,floor=(x,z)=>x>2500?fOW(x-5000,z-5000):beach9(x,z)?ground(x,z)+.03:x>plat.x0&&x<plat.x1&&z>plat.z0&&z<plat.z1?.5:x<-200?(pier(x,z)?.3:Math.max(x<SHORE+6&&z>8&&z<104?.15:-9,ground(x,z)+(rect(x,z,JEONG.x0,JEONG.x1,JEONG.z0,JEONG.z1)<0?.75:0))):z<-200?ground(x,z)+(Math.abs(x-40)<2.5&&z<-255&&z>-285?.15:.1):x>262&&z>95?(Math.abs(z-190)<4.4&&x>295&&x<321?.2:Math.abs(z-150)<1.4&&x>297&&x<319?.5:ground(x,z)+(z<232?.08:0)):x>355&&x<374&&Math.abs(z+85)<6.4&&x<371?(x>361.2?.5:0):0;
+const beach9=(x,z)=>x<-45&&x>-200&&z>205,floor=(x,z)=>x>2500?fOW(x-5000,z-5000):beach9(x,z)?ground(x,z)+.03:x>plat.x0&&x<plat.x1&&z>plat.z0&&z<plat.z1?.5:x<-200?(pier(x,z)?.3:Math.max(x<SHORE+6&&z>8&&z<104?.15:-9,ground(x,z)+(rect(x,z,JEONG.x0-.8,JEONG.x1+.8,JEONG.z0-.8,JEONG.z1+.8)<0?1.55:Math.abs(x-JX)<1.6&&z>-48.3&&z<-45?1.55*(-45-z)/3.3:0))):z<-200?ground(x,z)+(Math.abs(x-40)<2.5&&z<-255&&z>-285?.15:.1):x>262&&z>95?(Math.abs(z-190)<4.4&&x>295&&x<321?.2:Math.abs(z-150)<1.4&&x>297&&x<319?.5:ground(x,z)+(z<232?.08:0)):x>355&&x<374&&Math.abs(z+85)<6.4&&x<371?(x>361.2?.5:0):0;
 const jump=()=>{if(!bike&&!boat&&!busy&&y<=floor(st.x,st.z)+.02)vy=6.6};
 const skip=()=>{st.hour=(st.hour+3)%24;save()};
 $('jump').onclick=jump;$('clock').onclick=skip;$('act').onclick=act;$('run').onclick=()=>{runOn=!runOn;$('run').setAttribute('aria-pressed',runOn)};
@@ -1371,7 +1389,7 @@ for(const n of['pointerup','pointercancel'])S.addEventListener(n,()=>{joy.x=joy.
 /* ---------- 움직임 ---------- */
 const hit=(x,z,r)=>x>2500?r>.5&&wet(x,z)>.3||hitW(x-5000,z-5000,r):r>.5&&wet(x,z)>.3||beach9(x,z)&&ground(x,z)<-2.05||solids.some(s=>x>s.x0-r&&x<s.x1+r&&z>s.z0-r&&z<s.z1+r)||outside(x,z)||wall(x,z,r)||sunk(x,z)||z>DOK.z&&Math.abs(Math.hypot(x-DOK.x,z-DOK.z)-DOK.r)<.9+r;
 const outside=(x,z)=>x>2500?outW(x-5000,z-5000):!(x>SHORE&&ground(x,z)>-.9&&ground(x,z)<30)&&Math.min(rect(x,z,-118,118,-118,118),rect(x,z,-250,-110,44,66),rect(x,z,SHORE+.8,-244,-114,174),rect(x,z,52,68,-214,-110),rect(x,z,-12,102,-303,-207),rect(x,z,110,262,46,64),rect(x,z,248,264,-58,198),rect(x,z,262,420,-124,28),rect(x,z,262,606,102,318),rect(x,z,29,39,110,190),rect(x,z,-40,106,182,314),rect(x,z,-152,-56,-202,-130),rect(x,z,-105,-95,-140,-110),rect(x,z,-132,-68,-312,-198),rect(x,z,-194,-118,50,130),rect(x,z,-190,-68,188,292),rect(x,z,-72,40,188.5,200))>0&&!pier(x,z,.4);
-const wall=(x,z,r)=>{const a=x-FORT.x,b=z-FORT.z;return Math.abs(Math.hypot(a,b)-FORT.r)<.9+r&&!(b>0&&Math.abs(a-3)<4.6)&&Math.abs(Math.atan2(b,a))>.55};
+const wall=(x,z,r)=>{if(x<-322||x>-256||z<-68||z>6)return false;for(const P of FCH)for(let i=0;i<P.length-1;i++){const A=P[i],B=P[i+1],dx=B[0]-A[0],dz=B[1]-A[1],t=Math.max(0,Math.min(1,((x-A[0])*dx+(z-A[1])*dz)/(dx*dx+dz*dz)));if(Math.hypot(A[0]+dx*t-x,A[1]+dz*t-z)<.9+r)return true}return false};
 const dry=(x,z)=>rect(x,z,-496,SHORE-3,-114,172)>0||PIERS.some(p=>Math.abs(x-p[0])<p[2]/2+1.6&&Math.abs(z-p[1])<p[3]/2+1.6)||Math.hypot(x+338,z+92)<27||Math.abs(x+346.5)<2.5&&Math.abs(z+11.5)<17||z<-108||moored.some(m=>Math.hypot(x-m[0],z-m[1])<m[2]);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const onRoad=(x,z)=>x>2500?rdW(x-5000,z-5000)<7:x<-84||Math.abs(z)>116||x>84||ROADS.some(r=>Math.abs(x-r[0])<r[2]/2&&Math.abs(z-r[1])<r[3]/2)||(Math.abs(x)<34&&z>-18&&z<16);
@@ -1442,7 +1460,7 @@ function quests(dt){
   if(ringI&&!busy){left-=dt;if(left<=0){ringI=0;tickets();toast('시간이 다 되었어요. 첫 고리부터 다시 해 봐요.')}}
   if(Math.hypot(st.x-p[0],st.z-p[1])<4.4){if(!bike||bike.car){if(time-wasOn>3){wasOn=time;toast('자전거를 타고 지나야 해요.')}}else{if(!ringI)left=70;ringI++;if(ringI==RINGS.length){ringI=0;speed=0;quiz(1)}tickets()}}}
  $('timer').hidden=!(st.step[1]==1&&ringI||esc.on||tideOn);if(!$('timer').hidden)$('timer').textContent=tideOn?Math.ceil(tideT)+'초':esc.on?'곡식 '+esc.sacks:Math.ceil(left)+'초';
- marks.forEach((m,i)=>{const n=NPC[i];const s1=st.step[i]==1,X=i>8&&s1?tgt(i):null,G=i==3&&s1?(boat?along(esc.d):[-364.4,40]):0,t=s1&&i==0?[-42,6,3.6]:s1&&i==3?[G[0],G[1],boat?10:5]:s1&&i==4?[-291,-52.5,9]:s1&&i==5?[-277,-9,5.4]:s1&&i==8?[40,-283.6,3.2]:[n.x,n.z,2.9];m.visible=st.step[i]==0||!!X||s1&&(i==3&&!esc.on||i==4&&!inJeong()||i==5||i==8&&!bow)||(i==0&&st.step[0]==1)||(i==2&&st.step[2]==1&&st.got.every(Boolean))||(i==7&&s1&&st.leaf.every(Boolean));const w=X||t;{const q=F(w[0],w[1]);m.position.set(q[0],Math.max(0,ground(w[0],w[1]))+dY(w[0],w[1])+w[2]+Math.sin(time*3)*.12,q[1]);if(m.visible)m.visible=Math.hypot(q[0]-st.x,q[1]-st.z)<300}m.rotation.y=time*2});
+ marks.forEach((m,i)=>{const n=NPC[i];const s1=st.step[i]==1,X=i>8&&s1?tgt(i):null,G=i==3&&s1?(boat?along(esc.d):[-364.4,40]):0,t=s1&&i==0?[-42,6,3.6]:s1&&i==3?[G[0],G[1],boat?10:5]:s1&&i==4?[JX,-52.5,10]:s1&&i==5?[-277,-9,5.4]:s1&&i==8?[40,-283.6,3.2]:[n.x,n.z,2.9];m.visible=st.step[i]==0||!!X||s1&&(i==3&&!esc.on||i==4&&!inJeong()||i==5||i==8&&!bow)||(i==0&&st.step[0]==1)||(i==2&&st.step[2]==1&&st.got.every(Boolean))||(i==7&&s1&&st.leaf.every(Boolean));const w=X||t;{const q=F(w[0],w[1]);m.position.set(q[0],Math.max(0,ground(w[0],w[1]))+dY(w[0],w[1])+w[2]+Math.sin(time*3)*.12,q[1]);if(m.visible)m.visible=Math.hypot(q[0]-st.x,q[1]-st.z)<300}m.rotation.y=time*2});
  near=null;let best=bike?2.6:2.9;const see=(t,o,x,z,label,k=0)=>{const d=Math.hypot(st.x-x,st.z-z)-k;if(d<best){best=d;near={t,o,label}}};
  if(!bike&&!boat&&!gon)GOND.st.forEach((g_,i)=>{const p=toB(...g_.w);if(Math.hypot(st.x-p[0],st.z-p[1])<9)see('gond',i,p[0],p[1],i?'곤돌라 타고 내려가기':'곤돌라 타고 정상 가기',3)});for(const n of NPC)if(n.folk==null)see('npc',n,n.x,n.z,QUESTS[n.q].npc+'에게 말 걸기',.5);
  if(st.step[0]==1)see('sign',0,-42,6,'옛 이름판 읽기',1);
@@ -1474,7 +1492,7 @@ function light(){const a=(st.hour-6)/12*Math.PI,e=Math.sin(a);let i=0;while(i<2&
 
 /* ---------- 미니맵 ---------- */
 const base=document.createElement('canvas');base.width=2270;base.height=1340;{const g=base.getContext('2d'),_=g.scale(2/3,2/3),r=(x,z,w,d,c)=>{g.fillStyle=c;g.fillRect((x-w/2+515)*3,(z-d/2+335)*3,w*3,d*3)};g.fillStyle='#8fae5d';g.fillRect(0,0,3405,2010);r(330,284,232,106,'#4a9fb0');r(530,288,180,98,'#4a9fb0');r(530,234,180,10,'#e3cf9a');r(530,258,84,48,'#b9a678');r(-280,300,470,76,'#4a9fb0');r(-135,247,130,30,'#ecd9a6');r(-129,220.6,122,6,'#fff3d2');r(-118,215,33,32,'#e3cf9a');r(-78,216,19,31,'#e3cf9a');r(-78,194,224,8,'#fff3d2');for(const o of[[-173,210,15,12,'#f0e4bd'],[-156.5,210,14,12,'#3f5468'],[-141.5,210,13,12,'#f4f3ee'],[-94.5,210,12,12,'#a9adb0'],[-182,227,7,7,'#d8602c'],[-111,221,7,7,'#8a857c']])r(...o);r(-156,94,78,66,'#9fb868');r(-134,97,26,52,'#e3cf9a');r(-178,68,11,20,'#d8a890');r(-155,98,9,38,'#e08a50');r(-169,90,9,16,'#3fae5a');r(-184,103,15,24,'#f4f2ec');r(-188.5,71.2,8.6,2.6,'#f5c21a');r(-104,-164,112,72,'#9fb868');r(-100,-258,64,116,'#7a9a4a');g.beginPath();g.arc(415*3,35*3,60,0,7);g.fillStyle='#d9c594';g.fill();r(-22,-114,164,6,'#fff3d2');r(-100,-132,6,38,'#fff3d2');r(-100,-178,4,56,'#e6d4b0');r(-100,-250,3,96,'#e6d4b0');r(-70,-184,25,23,'#7f9a86');r(-138,-190,30,12,'#cbbda6');r(-111,109,4,24,'#4a9fb0');r(-105,109,7,24,'#e3cf9a');r(-90,90,24,6,'#fff3d2');g.beginPath();g.arc((530+515)*3,(248+335)*3,78,0,Math.PI);g.lineWidth=7;g.strokeStyle='#5a554c';g.stroke();g.beginPath();g.arc(1103*3,631*3,30,0,7);g.fillStyle='#7c766a';g.fill();r(495,190,214,8,'#fff3d2');r(466,174,5,30,'#e6d4b0');r(490,161,52,6,'#e6d4b0');STALLS.forEach(q=>r(q.x,q.z,7,4,'#d8602c'));r(576,142,44,48,'#cbbda6');r(576,122,20,8,'#6b6560');r(576,146,8,11,'#24272a');r(530,212,4,40,'#e6d4b0');r(34,146,6,104,'#fff3d2');r(13,205,38,3.4,'#7c766a');r(55,205,38,3.4,'#7c766a');r(34,205,11,6,'#9c3a26');r(34,226,4,38,'#e6d4b0');r(57,216,46,3,'#e6d4b0');r(34,251,15,7,'#8b6a55');r(80,262,32,68,'#cbbda6');r(80,262,30.4,66.4,'#9fb868');for(const o of[[80,247,13,6],[70,257,4,9],[90,257,4,9],[80,285,11,7]])r(...o,'#8b6a55');r(-4,292,22,16,'#a8a045');r(352,234,180,10,'#e3cf9a');r(308,170,13,150,'#4a9fb0');r(167,55,180,8,'#fff3d2');r(256,72,8,244,'#fff3d2');r(332,-45,160,8,'#fff3d2');r(316,190,130,8,'#fff3d2');r(380,210,7,42,'#fff3d2');r(368,-83,68,56,'#7c766a');r(368,-83,65,53,'#8fae5d');SITES.forEach(q=>r(q.x,q.z,q.w,q.d,'#cbbda6'));for(const z of[-79,-85,-91])r(355.5,z,2.4,2.4,'#6b655a');r(377.6,-85,3,3,'#6b655a');r(348,-63,7,7,'#9c3a26');r(358,-12,24,24,'#33211a');r(357,10,62,8,'#6b655a');r(308,150,20,2.6,'#e6d4b0');r(380,268,7,50,'#d8c48c');g.beginPath();g.arc(895*3,637*3,42,0,7);g.fillStyle='#6f9148';g.fill();r(396,212,5,5,'#fff');for(const x of[338,350,362,412,425])r(x,213,9,7,'#8b6a55');for(const o of[[334,118],[366,114],[398,118]])r(...o,20,9,'#8b8f95');r(45,-318,140,34,'#5f8242');r(60,-140,8,156,'#fff3d2');r(28,-222,72,8,'#fff3d2');r(40,-236,36,17,'#a8a097');r(40,-264,5,40,'#e6d4b0');r(40,-293,16,14,'#cbbda6');r(40,-293,7,7,'#5f8a3a');r(74,-268,10,6,'#8b6a55');BOARDS.forEach(b=>r(b.x,b.z,2.4,1.4,'#6b4a30'));r(-370,30,264,320,'#8fae5d');r(-425.5,30,179,320,'#4a9fb0');r(-201,55,250,8,'#fff3d2');r(-326,31,7,144,'#fff3d2');r(-301,4,50,5,'#e6d4b0');r(-277,-14,4,40,'#e6d4b0');r(-333,56,6,96,'#cbbda6');PIERS.forEach(p=>r(...p,'#cbbda6'));
- g.beginPath();g.arc(235*3,297*3,FORT.r*3,1.64,Math.PI*2-.6);g.moveTo(235*3+Math.cos(.6)*87,297*3+Math.sin(.6)*87);g.arc(235*3,297*3,FORT.r*3,.6,1.3);g.lineWidth=7;g.strokeStyle='#7c766a';g.stroke();r(-420,-128,176,7,'#7c766a');r(-338,-92,30,46,'#8a7c66');r(-346.5,-11.5,14,30,'#cbbda6');r(-291,-52.5,11,7,'#9c3a26');r(-277,-9,9,4,'#33211a');r(-263,-19,9,5,'#8b6a55');for(const z of[16,28,40,72,84,96])r(-314,z,7,8,'#8b6a55');
+ g.beginPath();FCH.forEach(P=>P.forEach((p,i)=>i?g.lineTo((p[0]+515)*3,(p[1]+335)*3):g.moveTo((p[0]+515)*3,(p[1]+335)*3)));g.lineWidth=7;g.strokeStyle='#7c766a';g.stroke();r(-420,-128,176,7,'#7c766a');r(-338,-92,30,46,'#8a7c66');r(-346.5,-11.5,14,30,'#cbbda6');r(JX,-52.5,11,7,'#9c3a26');r(-277,-9,9,4,'#33211a');r(-284.6,-20.8,9,5,'#8b6a55');for(const z of[16,28,40,72,84,96])r(-314,z,7,8,'#8b6a55');
  FIELDS.forEach(f=>r(...f,'#e6b23c'));r(-50,2,28,20,'#d8c090');r(0,5,26,20,'#e6d4b0');ROADS.forEach(o=>r(...o,'#fff3d2'));r(-20,-20,290,2.4,'#33211a');for(let x=-124;x<125;x+=5)r(x,-20,2.4,1.2,'#fff');r(0,-16.6,64,2.8,'#cbbda6');r(-8,-13.3,150,1.4,'#6b6560');for(const o of[[-66,32,9,7],[-53,32,10,7],[-28,32,9,6],[-14,32,9,7],[25,46,17,9],[11,32,8,6],[38,32,9,7],[51,32,9,6],[64,32,9,7]])r(...o,'#6b7f8a');r(-39.5,71,69,28,'#e6b23c');r(39.5,69.5,69,31,'#e6b23c');[...HOUSES.filter(h=>!BACK(h)),...EXTRA].forEach(h=>r(h[0],h[1],8,6,'#8b6a55'));TRH.forEach(h=>r(h[0],h[1],h[2],h[3],'#8b6a55'));r(4.2,-7.5,14,5,'#b0412a')}
 let mapS=1.55,fogK=0,tilt=0;
 function minimap(){const c=$('map'),g=c.getContext('2d'),s=mapS+=(((bike&&bike.car?(cur<0?.42:.8):cur<0?.8:1.55))-mapS)*.15,k=3*s,me=toW(st.x,st.z);g.fillStyle='#4a9fb0';g.fillRect(0,0,340,340);g.save();g.translate(170,170);g.scale(k,k);g.translate(-me[0],-me[1]);g.drawImage(baseW,WX0,WZ0,baseW.width*2,baseW.height*2);REG.forEach((q,i)=>{if(!q)return;const p=fr(i,me[0],me[1]);q.forEach(([a,b,c,d])=>{if(Math.hypot(Math.max(a-p[0],0,p[0]-b),Math.max(c-p[1],0,p[1]-d))>430)return;g.save();g.translate(...OFF[i]);g.rotate(-TH[i]);if(i==8)g.drawImage(base8,a,c,b-a,d-c);else{const a1=Math.max(a,-515),c1=Math.max(c,-335);g.drawImage(base,(a1+515)*2,(c1+335)*2,(b-a1)*2,(d-c1)*2,a1,c1,b-a1,d-c1)}g.restore()})});if(route.length>1){g.beginPath();route.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.lineJoin=g.lineCap='round';g.lineWidth=17/k;g.strokeStyle='#fff';g.stroke();g.lineWidth=11/k;g.strokeStyle='#2f6fdb';g.stroke()}g.restore();
@@ -1482,7 +1500,7 @@ function minimap(){const c=$('map'),g=c.getContext('2d'),s=mapS+=(((bike&&bike.c
  bikes.forEach(b=>b!=bike&&dot(b.x,b.z,b.car?'#2f6fdb':'#2f8f86',b.car?8:7,0));for(let k=0;k<50;k+=12)dot(trainX+k,-20,'#33211a',6,0);
  dot(SHOPS[zid()].x,SHOPS[zid()].z,'#fff3d2',9,0);
  for(const k in pals)if(pals[k].on){const p=toB(pals[k].x,pals[k].z);dot(p[0],p[1],hex(CAPS[pals[k].q.c][1]),9,Math.hypot(pals[k].x-me[0],pals[k].z-me[1])<200?1:0,1)}
- NPC.slice(0,44).forEach((n,i)=>st.step[i]==0&&zone().includes(i)&&dot(n.x,n.z,'#ffd23f'));boats.forEach(b=>b!=boat&&dot(b.x,b.z,'#e04a2f',7,0));if(st.step[3]==1&&west()){const G=along(esc.d);dot(G[0],G[1],'#fff');esc.foe.forEach(o=>o.s==1&&dot(o.x,o.z,'#e01010'))}if(west()){if(st.step[4]==1)dot(-291,-52,'#e04a2f');if(st.step[5]==1)dot(-277,-9,'#e04a2f')}for(const i of zone())if(i>8&&st.step[i]==1){const q=tgt(i);if(q)dot(q[0],q[1],'#e04a2f')}if(st.step[14]==1&&zid()==10)BUGS.forEach((b,i)=>!st.bug[i]&&dot(b.x,b.z,'#e59a32',7));if(zid()==2){if(st.step[6]==1)BOARDS.forEach((b,i)=>!st.read[i]&&dot(b.x,b.z,'#e04a2f',8));if(st.step[7]==1)LEAVES.forEach((b,i)=>!st.leaf[i]&&dot(b[0],b[1],'#e59a32',7));if(st.step[8]==1)dot(40,-283.6,'#e04a2f')}if(st.step[0]==1)dot(-42,6,'#e04a2f');if(st.step[1]==1)dot(...RINGS[ringI],'#e04a2f');if(st.step[2]==1){if(st.got.every(Boolean))dot(-22,13,'#e04a2f');TICKETS.forEach((t,i)=>!st.got[i]&&dot(t.x,t.z,'#fff'))}
+ NPC.slice(0,44).forEach((n,i)=>st.step[i]==0&&zone().includes(i)&&dot(n.x,n.z,'#ffd23f'));boats.forEach(b=>b!=boat&&dot(b.x,b.z,'#e04a2f',7,0));if(st.step[3]==1&&west()){const G=along(esc.d);dot(G[0],G[1],'#fff');esc.foe.forEach(o=>o.s==1&&dot(o.x,o.z,'#e01010'))}if(west()){if(st.step[4]==1)dot(JX,-52,'#e04a2f');if(st.step[5]==1)dot(-277,-9,'#e04a2f')}for(const i of zone())if(i>8&&st.step[i]==1){const q=tgt(i);if(q)dot(q[0],q[1],'#e04a2f')}if(st.step[14]==1&&zid()==10)BUGS.forEach((b,i)=>!st.bug[i]&&dot(b.x,b.z,'#e59a32',7));if(zid()==2){if(st.step[6]==1)BOARDS.forEach((b,i)=>!st.read[i]&&dot(b.x,b.z,'#e04a2f',8));if(st.step[7]==1)LEAVES.forEach((b,i)=>!st.leaf[i]&&dot(b[0],b[1],'#e59a32',7));if(st.step[8]==1)dot(40,-283.6,'#e04a2f')}if(st.step[0]==1)dot(-42,6,'#e04a2f');if(st.step[1]==1)dot(...RINGS[ringI],'#e04a2f');if(st.step[2]==1){if(st.got.every(Boolean))dot(-22,13,'#e04a2f');TICKETS.forEach((t,i)=>!st.got[i]&&dot(t.x,t.z,'#fff'))}
  g.save();g.translate(170,170);g.rotate(Math.PI-yaw-(cur<0?0:TH[cur]));g.beginPath();g.moveTo(0,-17);g.lineTo(12,13);g.lineTo(0,7);g.lineTo(-12,13);g.closePath();g.fillStyle='#fff';g.fill();g.lineWidth=4;g.strokeStyle='#33211a';g.stroke();g.restore();
  g.font='700 30px "IBM Plex Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.strokeStyle='#33211a';g.strokeText('북',26,170);g.fillStyle='#fff';g.fillText('북',26,170);
  const h=st.hour|0,m=((st.hour-h)*6|0)*10;$('clock').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')} 넘기기`}
@@ -1710,8 +1728,11 @@ const CK=1360/(WZE-WZ0),cxy=(x,z)=>[(WZE-z)*CK,(x-WX0)*CK];
 for(let i=solids.length;i--;){const q=solids[i],x=(q.x0+q.x1)/2,z=(q.z0+q.z1)/2;if(Math.hypot(x-59,z-217)<6||Math.hypot(x-59.5,z-250)<5)solids.splice(i,1)}
 /* 이미 만든 것들을 구역별로 나누기 */
 /* 구역 땅 색을 둘레 땅과 같은 식으로 칠해 네모난 경계를 없앰 */
+const C2_=new T.Color();
 const paint_=(k,q,P,i)=>{const n=q.c.length-9;for(let m=0;m<3;m++){const x=P[i+m*3],y=P[i+m*3+1],z=P[i+m*3+2];if(y<-.45)continue;let c;
- if(k==1){const f=Math.hypot(x-FORT.x,z-FORT.z);if(f<58&&y>1.2)c=nz(x*5,z*5)>.15?0x93a04e:0x87994a;else{const[a,b]=wr(k,x,z);c=z>4&&z<106&&x<-255&&y<1.2?0xb1ab9e:nz(x*5,z*5)>.15?0x9aa856:0x8ea352}}
+ if(k==1){const f=fortD(x,z),F=x>-345&&x<-215&&z>-92&&z<26,g=F&&f.d<f.b*1.05?(f.d<=.5?0:Math.min(1,f.k*1.3)*(1-smooth(f.d,f.b*.75,f.b*1.05))):0,far_=F?smooth(f.d,f.b*.6,f.b):1;
+  const base=z>4&&z<106&&x<-255?0xb1ab9e:nz(x*5,z*5)>.15?0x9aa856:0x8ea352,top=nz(x*5,z*5)>.15?0x93a04e:0x87994a,bank=nz(x*7,z*7)>.1?0x847a49:0x747c44;
+  C.set(top).lerp(C2_.set(base),y>8?0:far_).lerp(C2_.set(bank),g);c=C.getHex()}
  else if(k==2&&x>14&&x<92&&z>-301&&z<-244)c=nz(x*5,z*5)>.1?0xb7a653:0xa9a350;
  else if(k==3&&x>332&&x<404&&z<-46)c=nz(x*5,z*5)>.1?0xa8ab52:0x9ca54e;
  else if(k==9&&z>232||k==10&&z>228||k==6&&z>222)continue;
