@@ -2,7 +2,8 @@
 <html lang="ko"><head><meta charset="utf-8">
 <title>보령 탐험 맛보기</title>
 <meta name="claude:search" content="보령 청소역 마을과 오천항, 충청수영성, 김좌진 장군묘, 성주사지, 석탄박물관, 한내돌다리, 무창포 바닷길, 보령읍성, 웅천 오일장, 오서산을 자유롭게 돌아다니는 3D 오픈월드 학습 게임 맛보기입니다. 걷기, 자전거 타기, 배 몰기, 미니맵, 낮과 밤이 있고 주민에게 말을 걸어 미션 44개를 풀고, 받은 돈으로 보령 특산품을 모읍니다. 노을빛 로우폴리 시골 마을과 항구 그래픽이며 키보드와 터치로 조작합니다. 지역화 교재, 사회과 게임, 오픈월드 탐험 게임.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="보령 탐험"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#1d4a46"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light;--card:#fff3d2;--ink:#33211a;--brick:#b0412a;--gold:#f0b429;--pine:#1d4a46}
@@ -88,9 +89,15 @@ body:not(.touch) #blL span::after{content:" Q"}body:not(.touch) #blR span::after
 .sg{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:7px;vertical-align:-2px;border:2px solid #fff}.sg.s0{background:#2fd06a}.sg.s1{background:#ffc02a}.sg.s2{background:#ff3a26}
 @media(max-height:480px){#side{grid-template-columns:1fr 1fr;width:min(330px,46vw)!important;max-height:62vh}#side button{min-height:42px;font-size:15px;padding:4px 8px;gap:8px}#side button{grid-column:auto!important}.sopen #ticket{display:none}.touch #left{display:block!important}.touch #left>*{margin-bottom:6px!important}#bar1{margin-bottom:6px}}
 #mapbox{width:clamp(124px,17vw,196px)}body.sopen:not(.touch) #cbox{left:324px}.touch #cbox:focus-within{z-index:9!important}
+/* 그림은 가장 큰 화면, 단추는 가장 작은 화면에 맞춰 두어 주소창이 움직여도 그대로 */
+.touch #view{inset:0 auto auto 0;height:100vh;height:100lvh}.touch #hud,.touch #job{bottom:auto;height:100%;height:100svh;left:env(safe-area-inset-left);right:env(safe-area-inset-right)}
+.touch #talk{bottom:auto;top:calc(100% - 14px);top:calc(100svh - 14px);transform:translate(-50%,-100%);max-height:calc(100svh - 28px)}
+#start,#atlas,#shop,#idc,.room,.hsec{border:0 solid #0000;border-width:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#bar1 button{white-space:nowrap}#bar1 button>*{white-space:nowrap}@media (max-width:380px){.touch #bar1{gap:6px}.touch #bar1 button{padding-left:8px;padding-right:8px;gap:5px}}
+#iosH{display:block;margin-top:8px;font-size:15px;font-weight:600}
 </style>
 <div id="hud" hidden><div id="zone"></div><div id="aim" hidden></div>
-<div id="left"><div id="bar1"><button id="sideB" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>메뉴</span></button><button id="purse" aria-label="내 가방 열기"></button></div><div id="side"><button id="homeB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>집</button><button id="stBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zm0 0v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>공부</button><button id="jobB2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>일자리</button><button id="seaB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m0 6c-5 0-7-3-7-7 5 0 7 3 7 7zm0-3c5 0 7-3 7-8-5 0-7 3-7 8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>계절</button></div><div id="ticket" aria-live="polite"></div><div id="navi"><div id="spd" hidden></div><button id="navB" hidden>길 안내</button><button id="gasB" hidden>주유소 안내</button></div><div id="pals" hidden><button id="chatB">대화</button><button id="palB"></button><button id="hi">인사</button></div><div id="cbox" hidden><form id="sayB" hidden><input id="sayQ" maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="친구에게 보낼 말 (40자까지)" placeholder="채팅 입력"><button>보내기</button></form><div id="feed" aria-hidden="true"></div></div><button id="joinH" hidden>친구와 함께 하기</button></div>
+<div id="left"><div id="bar1"><button id="sideB" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>메뉴</span></button><button id="purse" aria-label="내 가방 열기"></button></div><div id="side"><button id="homeB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>집</button><button id="stBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zm0 0v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>공부</button><button id="jobB2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>일자리</button><button id="seaB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9m0 6c-5 0-7-3-7-7 5 0 7 3 7 7zm0-3c5 0 7-3 7-8-5 0-7 3-7 8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>계절</button><button id="fsB" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>전체화면</span></button></div><div id="ticket" aria-live="polite"></div><div id="navi"><div id="spd" hidden></div><button id="navB" hidden>길 안내</button><button id="gasB" hidden>주유소 안내</button></div><div id="pals" hidden><button id="chatB">대화</button><button id="palB"></button><button id="hi">인사</button></div><div id="cbox" hidden><form id="sayB" hidden><input id="sayQ" maxlength="40" autocomplete="off" enterkeyhint="send" aria-label="친구에게 보낼 말 (40자까지)" placeholder="채팅 입력"><button>보내기</button></form><div id="feed" aria-hidden="true"></div></div><button id="joinH" hidden>친구와 함께 하기</button></div>
 <div id="mapbox"><canvas id="map" width="510" height="510" aria-label="작은 지도. 누르면 큰 지도가 열려요"></canvas><button id="clock" title="시간 3시간 넘기기">15:00</button><button id="bigmap">큰 지도</button></div>
 <div id="timer" hidden></div><div id="toast" role="status"></div>
 <button id="act" hidden></button>
@@ -113,7 +120,7 @@ body:not(.touch) #blL span::after{content:" Q"}body:not(.touch) #blR span::after
 
 <style>
 #atlas{position:fixed;inset:0;z-index:8;background:#efe0b8;display:grid;grid-template-columns:auto minmax(280px,400px);justify-content:center;align-items:center;gap:clamp(16px,4vw,56px);padding:16px;overflow:auto}
-#chart{position:relative;height:min(calc(100vh - 32px),960px);height:min(calc(100dvh - 32px),960px);aspect-ratio:680/1052}
+#chart{position:relative;height:min(calc(100vh - 32px),960px);height:min(calc(100svh - 32px),960px);aspect-ratio:680/1052}
 #chart canvas{width:100%;height:100%;display:block;border-radius:8px}
 .pin{position:absolute;width:44px;height:44px;margin:-22px;background:none;padding:0}
 .pin i{position:absolute;left:11px;top:11px;width:22px;height:22px;border-radius:50%;background:var(--brick);border:3px solid #fff;box-shadow:0 2px 0 #33211a66}
@@ -131,7 +138,7 @@ body:not(.touch) #blL span::after{content:" Q"}body:not(.touch) #blR span::after
 #place small{display:block;margin-top:10px;font-weight:400;font-size:13px}
 #bigmap{pointer-events:auto;display:block;margin:6px auto 0;background:var(--gold);border-radius:6px;padding:4px 16px;font-size:14px;font-weight:700}
 @media(orientation:portrait){#atlas{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:0;padding:10px 12px 0}
- #place{display:contents}#place h1{order:0;align-self:flex-start;font-size:28px;margin-bottom:14px}#chart{order:1;height:auto;width:min(100%,calc((100dvh - 340px)*.646));flex:none}
+ #place{display:contents}#place h1{order:0;align-self:flex-start;font-size:28px;margin-bottom:14px}#chart{order:1;height:auto;width:min(100%,calc((100svh - 340px)*.646));flex:none}
  #sheet{order:2;display:block!important;width:100%;position:sticky;bottom:0;background:#efe0b8;padding:8px 0 12px}#place h2{margin:0 0 2px;font-size:22px}#place p{font-size:14px;margin-bottom:4px;line-height:1.4}#place ul{margin-bottom:8px;font-size:15px}#place li{padding:2px 0}#place small{display:none}}
 </style>
 <style>
@@ -165,7 +172,7 @@ body:not(.touch) #blL span::after{content:" Q"}body:not(.touch) #blR span::after
 <div id="ware"><div id="gBig"></div><h2 id="gName"></h2><p id="gText"></p><p id="gSum" aria-live="polite"></p><button id="buy"></button><form id="cheat"><input id="cheatI" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="비밀 암호" placeholder="비밀 암호"><button>확인</button></form></div></section>
 <style>
 #idc{position:fixed;inset:0;z-index:7;background:#efe0b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;overflow:auto;touch-action:pan-y}
-#idc h1{font-size:clamp(24px,4vw,38px)}#idImg{width:min(100%,680px,calc((100dvh - 230px)*1.61));min-width:min(100%,280px);border-radius:12px;box-shadow:0 4px 0 #33211a55;-webkit-touch-callout:default}
+#idc h1{font-size:clamp(24px,4vw,38px)}#idImg{width:min(100%,680px,calc((100svh - 230px)*1.61));min-width:min(100%,280px);border-radius:12px;box-shadow:0 4px 0 #33211a55;-webkit-touch-callout:default}
 #idc label{font-weight:700;display:flex;gap:10px;align-items:center}#idName{font:inherit;font-size:18px;width:180px;min-height:44px;padding:6px 12px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 #idc div{display:flex;gap:8px}#idX{display:grid;place-items:center;min-height:44px;padding:8px 22px;border-radius:6px;font-weight:700;text-decoration:none;color:var(--ink);background:#fffaf0}#idX{background:var(--brick);color:#fff}#idc small{font-weight:400;font-size:13px;text-align:center}
 </style>
@@ -1696,7 +1703,7 @@ function minimap(){const c=$('map'),g=c.getContext('2d'),s=mapS+=(((bike&&bike.c
 
 /* ---------- 화면 돌리기 ---------- */
 let wasWatch=false,dpr=Math.min(devicePixelRatio||1,1.5);
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=wasWatch?40:w<h?68:58;cam.updateProjectionMatrix();if(HM){HM.cm.aspect=w/h;HM.cm.fov=w<h?62:50;HM.cm.updateProjectionMatrix()}}addEventListener('resize',size);size();
+function size(e){const v_=R.domElement,w=isTouch&&v_.clientWidth||innerWidth,h=isTouch&&v_.clientHeight||innerHeight;if(e&&e.type&&w==size.w&&h==size.h)return;size.w=w;size.h=h;R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=wasWatch?40:w<h?68:58;cam.updateProjectionMatrix();if(HM){HM.cm.aspect=w/h;HM.cm.fov=w<h?62:50;HM.cm.updateProjectionMatrix()}}addEventListener('resize',size);size();
 let last=0,slow=0,nf=0,saveT=0;
 function draw(){if(J&&J.sc||HM)SNW.value=0;if(J&&J.sc){J.view();R.render(J.sc,J.cm);return}if(HM){R.render(HM.sc,HM.cm);return}light();R.render(scene,cam);if(playing&&nf++%4==0)minimap()}
 function frame(t){requestAnimationFrame(frame);if(window.__hold)return;const raw=(t-last)/1000;last=t;if(raw<=0||raw>1)return;
@@ -3328,6 +3335,16 @@ function leaveRoom(){if(!net)return;$('feed').replaceChildren();$('log').replace
 $('mate').hidden=!SERVER;$('mate').onclick=()=>{$('join').hidden=false};$('joinX').onclick=()=>{$('join').hidden=true;if(playing)busy=false};$('joinH').onclick=()=>{if(busy||zip||J)return;busy=true;keys.clear();speed=0;$('join').hidden=false};cbar();$('joinB').onclick=joinRoom;$('code').onkeydown=e=>{if(e.key=='Enter')joinRoom()};
 $('palB').onclick=()=>{if(busy||zip)return;busy=true;keys.clear();speed=0;$('team').hidden=false;teamList();$('teamX').focus({preventScroll:true})};$('teamX').onclick=()=>{$('team').hidden=true;busy=false;document.activeElement?.blur()};$('teamOut').onclick=leaveRoom;$('hi').onclick=()=>{wave_=Date.now()+2600};
 const boot=d=>{load(d);tickets();$('go').textContent=st.step.some(Boolean)?'이어서 탐험하기':'탐험 시작';$('go').onclick=()=>{playing=true;camYaw=0;camP=.24;reg();if(hit(st.x,st.z,.4)||st.x<2500&&st.x>262&&st.z>244)[st.x,st.z]=[STOPS[zid()][2],STOPS[zid()][3]];y=floor(st.x,st.z);$('start').hidden=true;$('hud').hidden=false;$('go').blur();atlas()};requestAnimationFrame(frame)};
+/* 전체화면: 되는 기기는 시작할 때 바로, 아이폰은 홈 화면에 추가하는 방법을 알려 줌 */
+{const D=document,E=D.documentElement,rq=E.requestFullscreen||E.webkitRequestFullscreen,can=!!rq&&(D.fullscreenEnabled||D.webkitFullscreenEnabled),on=()=>D.fullscreenElement||D.webkitFullscreenElement,app=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,ios=/iPhone|iPod/.test(navigator.userAgent),top_=window.top===window;
+let want=1;try{want=localStorage.getItem('bfs')!='0'}catch(e){}
+const enter=()=>{try{const p=rq.call(E,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(e){}},keep=v=>{want=v;try{localStorage.setItem('bfs',v?1:0)}catch(e){}};
+if(!app&&(can||ios&&top_))$('fsB').hidden=false;
+$('fsB').onclick=()=>{if(!can){toast('사파리에서 공유 단추를 누르고 "홈 화면에 추가"를 고르세요. 새로 생긴 그림을 눌러 열면 전체화면이에요.',9000);return}if(on()){keep(0);(D.exitFullscreen||D.webkitExitFullscreen).call(D)}else{keep(1);enter()}};
+const ch=()=>{$('fsB').lastChild.textContent=on()?'전체화면 끄기':'전체화면';size()};D.addEventListener('fullscreenchange',ch);D.addEventListener('webkitfullscreenchange',ch);
+if(can&&isTouch&&!app)$('go').addEventListener('click',()=>{if(want&&!on())enter()});
+if(ios&&!app&&top_&&!can){const n=D.createElement('span');n.id='iosH';n.textContent='아이폰은 공유 → 홈 화면에 추가로 열면 주소창 없이 할 수 있어요. 기록은 거기서 새로 시작해요.';$('gos').after(n)}
+D.addEventListener('gesturestart',e=>e.preventDefault())}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
 </script></body></html>
