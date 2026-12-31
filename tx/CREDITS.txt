@@ -1,0 +1,13 @@
+보령 탐험 맛보기 - 재질, 하늘, 소품 모델 출처
+모두 Poly Haven (https://polyhaven.com) 자료이며 CC0(자유 이용)입니다. 크기를 줄이고 압축해서 씁니다.
+
+재질: https://polyhaven.com/a/<이름>
+asphalt_02, concrete_floor_worn_001, white_plaster_02, painted_worn_brick, red_brick_03, roof_09, leafy_grass, park_dirt,
+gravel_stones, weathered_planks, green_metal_rust, corrugated_iron_02, brick_pavement_03, rock_wall_08, pine_bark, sandy_gravel
+
+하늘(HDRI): kloofendal_48d_partly_cloudy_puresky, industrial_sunset_puresky, kloofendal_overcast_puresky
+
+모델과 잎: grass_medium_01, weed_plant_02, dandelion_01, nettle_plant, shrub_01, shrub_04, fir_sapling, pine_sapling_small, flower_gazania,
+potted_plant_01, planter_pot_clay, planter_box_01, korean_fire_extinguisher_01, plastic_crate_01, utility_box_02, barrel_03
+
+청소역, 가게, 기관차, 전봇대의 모양은 사진을 보고 직접 만들었습니다.
